@@ -1,0 +1,33 @@
+##### Credenciales
+.env
+.env.*
+!.env.example
+
+##### Documentos personales y del CPCCS (acuerdo de confidencialidad)
+# notas, preguntas, acta, requisitos y esquema de la base origen
+docs/
+
+##### Datos y respaldos (nunca al repositorio)
+*.csv
+*.xlsx
+*.xls
+*.dump
+*.backup
+*.log
+
+##### Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+##### Node (lo demás del frontend está en web/.gitignore)
+node_modules/
+
+##### Sistema y Office
+Thumbs.db
+desktop.ini
+~$*

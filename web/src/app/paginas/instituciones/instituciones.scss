@@ -1,0 +1,59 @@
+.descargas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0 0 1rem;
+}
+
+.descargas__titulo {
+  margin-right: 0.25rem;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
+}
+
+.descargas__aviso {
+  font: var(--mat-sys-body-small);
+}
+
+// ##### tabla
+
+.tabla {
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.mat-mdc-header-cell {
+  color: var(--mat-sys-on-surface-variant);
+  white-space: nowrap;
+}
+
+.mat-mdc-cell {
+  white-space: nowrap;
+}
+
+.tabla__sujeto {
+  min-width: 14rem;
+  white-space: normal;
+}
+
+// ##### paginación
+
+.paginacion {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.paginacion__estado {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+}

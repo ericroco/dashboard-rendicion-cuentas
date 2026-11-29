@@ -1,0 +1,87 @@
+<h1 class="pagina__titulo">Cumplimiento por institución</h1>
+<p class="pagina__bajada">
+  Estado de cada sujeto obligado. Use los filtros para acotar la lista o descargue los datos.
+</p>
+
+<app-barra-filtros />
+
+<div class="descargas" role="group" aria-labelledby="titulo-descargas">
+  <span id="titulo-descargas" class="descargas__titulo">Descargar con estos filtros:</span>
+  @for (formato of formatos; track formato) {
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="descargando() !== null"
+      (click)="descargar(formato)"
+    >
+      {{ descargando() === formato ? 'Preparando…' : formato.toUpperCase() }}
+    </button>
+  }
+  <span class="descargas__aviso" role="status">{{ aviso_descarga() }}</span>
+</div>
+
+@if (datos.isLoading()) {
+  <p class="aviso" role="status">Cargando sujetos obligados…</p>
+} @else if (datos.error()) {
+  <div class="aviso aviso--error" role="alert">
+    <p>No se pudo cargar la lista de sujetos obligados.</p>
+    <button mat-stroked-button type="button" (click)="datos.reload()">Reintentar</button>
+  </div>
+} @else if (filas().length === 0) {
+  <p class="aviso" role="status">No hay sujetos obligados para este filtro.</p>
+} @else {
+  <div class="tabla" tabindex="0" role="region" aria-label="Sujetos obligados y su estado">
+    <table mat-table [dataSource]="filas()">
+      <ng-container matColumnDef="anio">
+        <th mat-header-cell *matHeaderCellDef scope="col">Período</th>
+        <td mat-cell *matCellDef="let fila">{{ fila.anio }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="sujeto">
+        <th mat-header-cell *matHeaderCellDef scope="col">Sujeto obligado</th>
+        <td mat-cell *matCellDef="let fila" class="tabla__sujeto">{{ fila.sujeto }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="tipo">
+        <th mat-header-cell *matHeaderCellDef scope="col">Tipo</th>
+        <td mat-cell *matCellDef="let fila">{{ tipo_corto(fila.tipo_sujeto) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="clase">
+        <th mat-header-cell *matHeaderCellDef scope="col">Clase</th>
+        <td mat-cell *matCellDef="let fila">
+          {{ clases[fila.clase_sujeto] ?? fila.clase_sujeto }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="informe">
+        <th mat-header-cell *matHeaderCellDef scope="col">Informe</th>
+        <td mat-cell *matCellDef="let fila">{{ fila.tiene_informe ? 'Sí' : 'No' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef scope="col">Estado</th>
+        <td mat-cell *matCellDef="let fila"><app-estado [estado]="fila.estado_cumplimiento" /></td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+    </table>
+  </div>
+}
+
+@if (!datos.error() && (pagina() > 0 || hay_mas())) {
+  <nav class="paginacion" aria-label="Páginas de la lista">
+    <button mat-stroked-button type="button" [disabled]="pagina() === 0" (click)="anterior()">
+      Anterior
+    </button>
+    <span class="paginacion__estado" aria-live="polite">
+      @if (filas().length) {
+        Filas {{ desde() }} a {{ hasta() }}
+      }
+    </span>
+    <button mat-stroked-button type="button" [disabled]="!hay_mas()" (click)="siguiente()">
+      Siguiente
+    </button>
+  </nav>
+}

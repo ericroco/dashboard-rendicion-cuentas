@@ -1,0 +1,72 @@
+.login {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 1fr;
+}
+
+// ##### presentación
+
+.presentacion {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(2rem, 6vw, 4rem);
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+
+  h1 {
+    margin: 0 0 1rem;
+    font: var(--mat-sys-display-small);
+  }
+}
+
+.presentacion__sigla {
+  margin: 0 0 0.5rem;
+  font: var(--mat-sys-label-large);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.presentacion__texto {
+  max-width: 28rem;
+  margin: 0;
+  font: var(--mat-sys-body-large);
+}
+
+// ##### formulario
+
+.ingreso {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 24rem;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4rem) 1.5rem;
+
+  h2 {
+    margin: 0 0 1.5rem;
+    font: var(--mat-sys-headline-small);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.ingreso__error p {
+  margin: 0 0 1rem;
+  color: var(--mat-sys-error);
+}
+
+@media (min-width: 900px) {
+  .login {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  }
+
+  .presentacion {
+    justify-content: center;
+  }
+}

@@ -1,0 +1,47 @@
+<a class="saltar-contenido" href="#contenido" (click)="saltar($event)">Saltar al contenido</a>
+
+<header class="cabecera">
+  <div class="cabecera__franja">
+    <span class="sigla">CPCCS</span>
+    <span class="cabecera__entidad">Consejo de Participación Ciudadana y Control Social</span>
+  </div>
+
+  <div class="cabecera__principal">
+    <a class="marca" routerLink="/">
+      <span class="marca__titulo">Rendición de Cuentas</span>
+      <span class="marca__sub">Cumplimiento de sujetos obligados</span>
+    </a>
+
+    <div class="cuenta">
+      <span class="cuenta__usuario">
+        <span class="solo-lector">Usuario: </span>{{ sesion.usuario() }}
+      </span>
+      <button mat-stroked-button type="button" (click)="salir()">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <nav class="navegacion" aria-label="Secciones del dashboard">
+    <ul>
+      @for (seccion of secciones; track seccion.ruta) {
+        <li>
+          <a
+            [routerLink]="seccion.ruta"
+            routerLinkActive="activa"
+            [routerLinkActiveOptions]="{ exact: seccion.ruta === '/' }"
+            ariaCurrentWhenActive="page"
+            >{{ seccion.nombre }}</a
+          >
+        </li>
+      }
+    </ul>
+  </nav>
+</header>
+
+<main id="contenido" #contenido class="contenido" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="pie">
+  <p>Consejo de Participación Ciudadana y Control Social (CPCCS)</p>
+  <p>Universidad Técnica Particular de Loja (UTPL)</p>
+</footer>

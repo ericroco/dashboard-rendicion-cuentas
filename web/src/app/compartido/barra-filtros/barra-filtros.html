@@ -1,0 +1,40 @@
+<div class="filtros" role="group" aria-label="Filtros de consulta">
+  @if (con_periodo()) {
+    <mat-form-field class="filtros__periodo">
+      <mat-label>Período</mat-label>
+      <mat-select
+        [value]="estado.anio()"
+        (valueChange)="estado.anio.set($event)"
+        canSelectNullableOptions
+      >
+        <mat-option [value]="null">Todos los períodos</mat-option>
+        @for (periodo of periodos() ?? []; track periodo.anio) {
+          <mat-option [value]="periodo.anio">{{ periodo.etiqueta }}</mat-option>
+        }
+      </mat-select>
+      @if (sin_periodos()) {
+        <mat-hint>Aún no hay períodos publicados</mat-hint>
+      }
+    </mat-form-field>
+  }
+
+  <mat-form-field class="filtros__tipo">
+    <mat-label>Tipo de sujeto obligado</mat-label>
+    <mat-select
+      [value]="estado.tipo_sujeto()"
+      (valueChange)="estado.tipo_sujeto.set($event)"
+      canSelectNullableOptions
+    >
+      <mat-option [value]="null">Todos los tipos</mat-option>
+      @for (tipo of tipos; track tipo.valor) {
+        <mat-option [value]="tipo.valor">{{ tipo.etiqueta }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (error()) {
+  <p class="filtros__error" role="alert">
+    No se pudieron cargar los períodos. Intente de nuevo más tarde.
+  </p>
+}

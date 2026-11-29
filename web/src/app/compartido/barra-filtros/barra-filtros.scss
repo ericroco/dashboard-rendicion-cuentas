@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.filtros__periodo {
+  flex: 1 1 12rem;
+  max-width: 16rem;
+}
+
+.filtros__tipo {
+  flex: 1 1 20rem;
+  max-width: 26rem;
+}
+
+.filtros__error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+@media (max-width: 599px) {
+  .filtros__periodo,
+  .filtros__tipo {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}

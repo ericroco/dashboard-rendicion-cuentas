@@ -1,0 +1,76 @@
+.cifras {
+  margin: 0.5rem 0 1.5rem;
+}
+
+.cifras__titulo {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+}
+
+.cifras__tipo {
+  color: var(--mat-sys-on-surface-variant);
+  font-weight: 400;
+}
+
+.cifras__nota {
+  margin: 0.25rem 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.cifras__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+
+// ##### cifras
+
+.cifra {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  background: var(--mat-sys-surface);
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-label-large);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.cifra__valor {
+  margin-top: 0.5rem;
+  font: var(--mat-sys-headline-medium);
+  font-weight: 500;
+}
+
+.cifra__detalle {
+  font: var(--mat-sys-body-small);
+}
+
+// la cifra que responde la pregunta principal manda en la jerarquía
+.cifra--principal {
+  grid-column: span 2;
+  border-color: transparent;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+
+  dt {
+    color: inherit;
+  }
+
+  .cifra__valor {
+    font: var(--mat-sys-display-medium);
+  }
+}
+
+@media (max-width: 599px) {
+  .cifra--principal {
+    grid-column: 1 / -1;
+  }
+}

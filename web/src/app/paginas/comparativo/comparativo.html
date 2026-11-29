@@ -1,0 +1,33 @@
+<h1 class="pagina__titulo">Comparativo entre períodos</h1>
+<p class="pagina__bajada">Cómo cambió el porcentaje de cumplimiento de un año a otro.</p>
+
+<app-barra-filtros [con_periodo]="false" />
+
+@if (resumen.isLoading()) {
+  <p class="aviso" role="status">Cargando el comparativo…</p>
+} @else if (resumen.error()) {
+  <div class="aviso aviso--error" role="alert">
+    <p>No se pudo cargar el comparativo.</p>
+    <button mat-stroked-button type="button" (click)="resumen.reload()">Reintentar</button>
+  </div>
+} @else if (filas().length === 0) {
+  <p class="aviso" role="status">No hay datos publicados para este filtro.</p>
+} @else {
+  @if (cambio(); as cambio) {
+    <p class="titular">
+      Entre {{ cambio.desde }} y {{ cambio.hasta }} el cumplimiento pasó de
+      <strong>{{ formato_pct(cambio.pct_desde) }}</strong> a
+      <strong>{{ formato_pct(cambio.pct_hasta) }}</strong>
+      (<span class="titular__cambio">{{ formato_puntos(cambio.diferencia) }}</span
+      >).
+    </p>
+  }
+
+  <app-grafico
+    class="evolucion"
+    titulo="Evolución del cumplimiento por tipo de sujeto"
+    [descripcion]="grafico().descripcion"
+    [opciones]="grafico().opciones"
+    [tabla]="grafico().tabla"
+  />
+}

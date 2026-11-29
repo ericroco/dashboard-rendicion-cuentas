@@ -1,0 +1,43 @@
+<main class="login">
+  <section class="presentacion" aria-labelledby="titulo-sitio">
+    <p class="presentacion__sigla">CPCCS</p>
+    <h1 id="titulo-sitio">Rendición de Cuentas</h1>
+    <p class="presentacion__texto">
+      Cumplimiento de la obligación de rendir cuentas de instituciones y autoridades.
+    </p>
+  </section>
+
+  <section class="ingreso" aria-labelledby="titulo-ingreso">
+    <h2 id="titulo-ingreso">Ingresar</h2>
+
+    <form [formGroup]="formulario" (ngSubmit)="entrar()">
+      <mat-form-field>
+        <mat-label>Usuario</mat-label>
+        <input matInput formControlName="usuario" autocomplete="username" required />
+        <mat-error>Ingrese su usuario.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Contraseña</mat-label>
+        <input
+          matInput
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          required
+        />
+        <mat-error>Ingrese su contraseña.</mat-error>
+      </mat-form-field>
+
+      <div class="ingreso__error" role="alert">
+        @if (error()) {
+          <p>{{ error() }}</p>
+        }
+      </div>
+
+      <button mat-flat-button type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
+      </button>
+    </form>
+  </section>
+</main>

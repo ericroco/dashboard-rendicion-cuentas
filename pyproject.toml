@@ -1,0 +1,7 @@
+[tool.ruff]
+# el CPCCS exige Python 3.9 o superior
+target-version = "py39"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]

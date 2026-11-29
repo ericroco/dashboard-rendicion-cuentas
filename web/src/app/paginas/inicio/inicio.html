@@ -1,0 +1,57 @@
+<h1 class="pagina__titulo">Cumplimiento de la rendición de cuentas</h1>
+<p class="pagina__bajada">
+  Estado de cumplimiento de los sujetos obligados por período y tipo de sujeto.
+</p>
+
+<app-barra-filtros />
+
+@if (resumen.isLoading()) {
+  <p class="aviso" role="status">Cargando indicadores…</p>
+} @else if (resumen.error()) {
+  <div class="aviso aviso--error" role="alert">
+    <p>No se pudieron cargar los indicadores.</p>
+    <button mat-stroked-button type="button" (click)="resumen.reload()">Reintentar</button>
+  </div>
+} @else if (filas().length === 0) {
+  <p class="aviso" role="status">No hay datos publicados para este filtro.</p>
+} @else {
+  <section class="cifras" aria-labelledby="titulo-cifras">
+    <h2 id="titulo-cifras" class="cifras__titulo">
+      Período {{ anio() }} <span class="cifras__tipo">· {{ tipo_elegido() }}</span>
+    </h2>
+    @if (es_ultimo()) {
+      <p class="cifras__nota">Se muestra el último período publicado.</p>
+    }
+
+    <dl class="cifras__lista">
+      <div class="cifra cifra--principal">
+        <dt>Cumplimiento</dt>
+        <dd class="cifra__valor">{{ formato_pct(totales().pct_cumplimiento) }}</dd>
+        <dd class="cifra__detalle">de los sujetos con estado determinado</dd>
+      </div>
+      <div class="cifra">
+        <dt>Sujetos obligados</dt>
+        <dd class="cifra__valor">{{ formato_entero(totales().total) }}</dd>
+      </div>
+      <div class="cifra">
+        <dt><app-estado [estado]="'CUMPLIDO'" /></dt>
+        <dd class="cifra__valor">{{ formato_entero(totales().cumplido) }}</dd>
+      </div>
+      <div class="cifra">
+        <dt><app-estado [estado]="'INCUMPLIDO'" /></dt>
+        <dd class="cifra__valor">{{ formato_entero(totales().incumplido) }}</dd>
+      </div>
+      <div class="cifra">
+        <dt><app-estado [estado]="'SIN_DETERMINAR'" /></dt>
+        <dd class="cifra__valor">{{ formato_entero(totales().sin_determinar) }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <app-grafico
+    titulo="Cumplimiento por tipo de sujeto"
+    [descripcion]="grafico().descripcion"
+    [opciones]="grafico().opciones"
+    [tabla]="grafico().tabla"
+  />
+}

@@ -1,0 +1,48 @@
+<figure class="grafico" [attr.aria-labelledby]="id + '-titulo'">
+  <figcaption class="grafico__cabecera">
+    <h2 class="grafico__titulo" [id]="id + '-titulo'">{{ titulo() }}</h2>
+    <p class="grafico__descripcion">{{ descripcion() }}</p>
+  </figcaption>
+
+  <div
+    class="grafico__lienzo"
+    echarts
+    [options]="opciones()"
+    [autoResize]="true"
+    role="img"
+    [attr.aria-label]="descripcion()"
+  ></div>
+
+  <details class="grafico__tabla">
+    <summary>Ver los datos en una tabla</summary>
+    <div class="grafico__desplazable" tabindex="0" role="region" [attr.aria-label]="titulo()">
+      <table>
+        <caption class="solo-lector">
+          {{
+            titulo()
+          }}
+        </caption>
+        <thead>
+          <tr>
+            @for (columna of tabla().columnas; track $index) {
+              <th scope="col">{{ columna }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of tabla().filas; track $index) {
+            <tr>
+              @for (celda of fila; track $index) {
+                @if ($first) {
+                  <th scope="row">{{ celda }}</th>
+                } @else {
+                  <td>{{ celda }}</td>
+                }
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>
