@@ -157,14 +157,6 @@ npm test -- --watch=false
 - Las descargas no llevan datos personales y están protegidas contra fórmulas en Excel.
 - Cada petición a la API queda registrada en `auditoria.log_acceso_api`.
 
-## Pendiente
-
-- Extracción del ETL (falta el acceso a la base del CPCCS)
-- Regla de cumplimiento y clasificación por tipo de sujeto (las confirma el CPCCS)
-- Panel de administración de usuarios y roles
-- Mapas por provincia y cantón
-- Despliegue en preproducción y producción
-
 ## Licencia
 
 Por definir con la UTPL y el CPCCS.
