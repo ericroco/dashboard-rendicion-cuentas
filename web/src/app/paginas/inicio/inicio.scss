@@ -153,3 +153,61 @@
     padding: 0 1rem;
   }
 }
+
+// ##### ranking junto al mapa
+
+.ranking {
+  margin-bottom: 2rem;
+  padding-top: 0.875rem;
+  border-top: 2px solid var(--mat-sys-on-surface);
+
+  h3 {
+    margin: 0 0 0.5rem;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.125rem 0.75rem;
+    margin-bottom: 0.625rem;
+  }
+}
+
+.ranking__titulo {
+  margin: 0 0 0.875rem;
+  font-family: var(--fuente-titulos);
+  font-size: 1.3125rem;
+  font-weight: 700;
+}
+
+.ranking__grupos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.ranking__nombre {
+  font-weight: 600;
+}
+
+.ranking__valor {
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking__barra {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--tinta-marca);
+}

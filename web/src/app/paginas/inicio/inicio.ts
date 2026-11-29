@@ -34,6 +34,12 @@ import {
   unir,
 } from './mapa-territorio';
 
+const PLURAL_NIVEL: Readonly<Record<NivelMapa, string>> = {
+  PROVINCIA: 'Provincias',
+  CANTON: 'Cantones',
+  PARROQUIA: 'Parroquias',
+};
+
 @Component({
   selector: 'app-inicio',
   imports: [BarraFiltros, Estado, Grafico, MatButtonModule],
@@ -158,6 +164,25 @@ export class Inicio {
       this.filtros.elegir_canton(codigo);
     }
   }
+
+  // territorios con más y menos cumplimiento, junto al mapa
+  protected ranking = computed(() => {
+    if (!this.mapa.hasValue()) {
+      return null;
+    }
+    const { filas, mapa } = this.mapa.value();
+    const con_pct = unir(filas, mapa)
+      .filter((f) => f.pct_cumplimiento !== null)
+      .sort((a, b) => (b.pct_cumplimiento ?? 0) - (a.pct_cumplimiento ?? 0));
+    const n = Math.min(5, Math.floor(con_pct.length / 2));
+    return n === 0
+      ? null
+      : {
+          titulo: PLURAL_NIVEL[mapa.nivel] + ' con más y menos cumplimiento',
+          altos: con_pct.slice(0, n),
+          bajos: con_pct.slice(-n).reverse(),
+        };
+  });
 
   // ##### por tipo de sujeto; con un tipo elegido, por subtipo
 

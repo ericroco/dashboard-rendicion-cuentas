@@ -1,4 +1,4 @@
-<h1 class="pagina__titulo">Rendición de cuentas de los sujetos obligados</h1>
+<h1 class="pagina__titulo">¿Quién rindió cuentas{{ anio() ? ' en ' + anio() : '' }}?</h1>
 <p class="pagina__bajada">
   Quiénes rindieron cuentas a tiempo ante el CPCCS, por período, tipo de sujeto y territorio. Use
   los filtros o haga clic en el mapa para ver una provincia o un cantón.
@@ -108,6 +108,37 @@
     </section>
 
     <section class="tablero__tipos" aria-label="Cumplimiento por tipo">
+      @if (ranking(); as r) {
+        <aside class="ranking" aria-labelledby="titulo-ranking">
+          <h2 id="titulo-ranking" class="ranking__titulo">{{ r.titulo }}</h2>
+          <div class="ranking__grupos">
+            <div>
+              <h3>Más alto</h3>
+              <ol>
+                @for (f of r.altos; track f.codigo) {
+                  <li>
+                    <span class="ranking__nombre">{{ f.region }}</span>
+                    <span class="ranking__valor">{{ formato_pct(f.pct_cumplimiento) }}</span>
+                    <span class="ranking__barra" [style.width.%]="f.pct_cumplimiento"></span>
+                  </li>
+                }
+              </ol>
+            </div>
+            <div>
+              <h3>Más bajo</h3>
+              <ol>
+                @for (f of r.bajos; track f.codigo) {
+                  <li>
+                    <span class="ranking__nombre">{{ f.region }}</span>
+                    <span class="ranking__valor">{{ formato_pct(f.pct_cumplimiento) }}</span>
+                    <span class="ranking__barra" [style.width.%]="f.pct_cumplimiento"></span>
+                  </li>
+                }
+              </ol>
+            </div>
+          </div>
+        </aside>
+      }
       <app-grafico
         [titulo]="grafico_tipos().titulo"
         [descripcion]="grafico_tipos().descripcion"

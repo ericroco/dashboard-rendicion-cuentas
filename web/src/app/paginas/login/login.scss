@@ -4,56 +4,120 @@
   grid-template-columns: 1fr;
 }
 
-// ##### presentación
+// ##### presentación: titular, rasgos y la silueta del país
 
 .presentacion {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: clamp(2rem, 6vw, 4rem);
-  background: var(--mat-sys-primary);
-  color: var(--mat-sys-on-primary);
-
-  h1 {
-    margin: 0 0 1rem;
-    font: var(--mat-sys-display-small);
-  }
-}
-
-.presentacion__sigla {
-  margin: 0 0 0.5rem;
-  font: var(--mat-sys-label-large);
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  justify-content: space-between;
+  gap: 2rem;
+  overflow: hidden;
+  padding: clamp(2rem, 6vw, 4.5rem);
+  background: var(--tinta-marca);
+  color: #ffffff;
 }
 
 .presentacion__texto {
-  max-width: 28rem;
-  margin: 0;
-  font: var(--mat-sys-body-large);
+  position: relative;
+  z-index: 1;
+  max-width: 30rem;
 }
 
-// ##### formulario
+.presentacion__sigla {
+  margin: 0 0 1.5rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-family: var(--fuente-titulos);
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.presentacion__bajada {
+  margin: 0 0 2rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.rasgos {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding-left: 0.875rem;
+    border-left: 2px solid rgba(255, 255, 255, 0.35);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.9375rem;
+  }
+
+  strong {
+    display: block;
+    color: #ffffff;
+    font-weight: 600;
+  }
+}
+
+.presentacion__mapa {
+  width: min(100%, 34rem);
+  align-self: flex-end;
+  opacity: 0.9;
+}
+
+// ##### formulario en una tarjeta
 
 .ingreso {
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  width: 100%;
-  max-width: 24rem;
-  box-sizing: border-box;
-  margin: 0 auto;
+  gap: 1.25rem;
   padding: clamp(2rem, 6vw, 4rem) 1.5rem;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.ingreso__tarjeta {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 25rem;
+  padding: 2rem 2rem 1.75rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-top: 4px solid var(--tinta-marca);
+  border-radius: 6px;
+  background: var(--mat-sys-surface);
+  box-shadow: 0 12px 32px -16px rgba(11, 47, 91, 0.35);
 
   h2 {
-    margin: 0 0 1.5rem;
-    font: var(--mat-sys-headline-small);
+    margin: 0 0 0.25rem;
+    font-family: var(--fuente-titulos);
+    font-size: 1.75rem;
+    font-weight: 700;
   }
 
   form {
     display: flex;
     flex-direction: column;
   }
+
+  button {
+    height: 2.75rem;
+  }
+}
+
+.ingreso__ayuda {
+  margin: 0 0 1.5rem;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 .ingreso__error p {
@@ -61,12 +125,23 @@
   color: var(--mat-sys-error);
 }
 
+.ingreso__pie {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8125rem;
+}
+
 @media (min-width: 900px) {
   .login {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   }
 
-  .presentacion {
-    justify-content: center;
+  // la silueta queda detrás del texto, hacia la esquina
+  .presentacion__mapa {
+    position: absolute;
+    right: -4rem;
+    bottom: -2rem;
+    width: 62%;
+    opacity: 0.85;
   }
 }

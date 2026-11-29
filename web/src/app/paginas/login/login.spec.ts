@@ -40,7 +40,12 @@ describe('Login', () => {
     await fixture.whenStable();
   });
 
-  afterEach(() => control.verify());
+  afterEach(() => {
+    control
+      .match('/mapas/provincias.json')
+      .forEach((p) => p.flush({ type: 'FeatureCollection', features: [] }));
+    control.verify();
+  });
 
   function escribir(selector: string, valor: string): void {
     const campo = el.querySelector<HTMLInputElement>(selector)!;

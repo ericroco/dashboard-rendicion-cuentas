@@ -1,43 +1,56 @@
 <main class="login">
   <section class="presentacion" aria-labelledby="titulo-sitio">
-    <p class="presentacion__sigla">CPCCS</p>
-    <h1 id="titulo-sitio">Rendición de Cuentas</h1>
-    <p class="presentacion__texto">
-      Cumplimiento de la obligación de rendir cuentas de instituciones y autoridades.
-    </p>
+    <div class="presentacion__texto">
+      <p class="presentacion__sigla">CPCCS · Consejo de Participación Ciudadana y Control Social</p>
+      <h1 id="titulo-sitio">¿Quién rindió cuentas?</h1>
+      <p class="presentacion__bajada">
+        Consulte qué instituciones y autoridades del Ecuador cumplieron con su obligación de rendir
+        cuentas, por período, tipo de sujeto y territorio.
+      </p>
+      <ul class="rasgos">
+        <li><strong>Por territorio</strong> provincia, cantón y parroquia</li>
+        <li><strong>Por sujeto</strong> instituciones y autoridades</li>
+        <li><strong>Datos abiertos</strong> en CSV, JSON y XLSX</li>
+      </ul>
+    </div>
+    <app-silueta-ecuador class="presentacion__mapa" />
   </section>
 
   <section class="ingreso" aria-labelledby="titulo-ingreso">
-    <h2 id="titulo-ingreso">Ingresar</h2>
+    <div class="ingreso__tarjeta">
+      <h2 id="titulo-ingreso">Ingresar</h2>
+      <p class="ingreso__ayuda">Use la cuenta que le asignó el equipo del proyecto.</p>
 
-    <form [formGroup]="formulario" (ngSubmit)="entrar()">
-      <mat-form-field>
-        <mat-label>Usuario</mat-label>
-        <input matInput formControlName="usuario" autocomplete="username" required />
-        <mat-error>Ingrese su usuario.</mat-error>
-      </mat-form-field>
+      <form [formGroup]="formulario" (ngSubmit)="entrar()">
+        <mat-form-field>
+          <mat-label>Usuario</mat-label>
+          <input matInput formControlName="usuario" autocomplete="username" required />
+          <mat-error>Ingrese su usuario.</mat-error>
+        </mat-form-field>
 
-      <mat-form-field>
-        <mat-label>Contraseña</mat-label>
-        <input
-          matInput
-          type="password"
-          formControlName="password"
-          autocomplete="current-password"
-          required
-        />
-        <mat-error>Ingrese su contraseña.</mat-error>
-      </mat-form-field>
+        <mat-form-field>
+          <mat-label>Contraseña</mat-label>
+          <input
+            matInput
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            required
+          />
+          <mat-error>Ingrese su contraseña.</mat-error>
+        </mat-form-field>
 
-      <div class="ingreso__error" role="alert">
-        @if (error()) {
-          <p>{{ error() }}</p>
-        }
-      </div>
+        <div class="ingreso__error" role="alert">
+          @if (error()) {
+            <p>{{ error() }}</p>
+          }
+        </div>
 
-      <button mat-flat-button type="submit" [disabled]="enviando()">
-        {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
-      </button>
-    </form>
+        <button mat-flat-button type="submit" [disabled]="enviando()">
+          {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
+        </button>
+      </form>
+    </div>
+    <p class="ingreso__pie">Proyecto UTPL – CPCCS · Fase 1</p>
   </section>
 </main>
