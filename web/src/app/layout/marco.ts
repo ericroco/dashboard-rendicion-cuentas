@@ -1,9 +1,10 @@
 import { Component, ElementRef, inject, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter, skip } from 'rxjs';
+import { catchError, filter, of, skip } from 'rxjs';
 
+import { Catalogos } from '../core/catalogos';
 import { Sesion } from '../core/sesion';
 
 interface Seccion {
@@ -13,8 +14,8 @@ interface Seccion {
 
 const SECCIONES: readonly Seccion[] = [
   { ruta: '/', nombre: 'Inicio' },
-  { ruta: '/comparativo', nombre: 'Comparativo' },
-  { ruta: '/instituciones', nombre: 'Instituciones' },
+  { ruta: '/consulta', nombre: 'Consulta' },
+  { ruta: '/comparativo', nombre: 'Comparativo entre años' },
 ];
 
 @Component({
@@ -27,6 +28,10 @@ export class Marco {
   protected sesion = inject(Sesion);
   private router = inject(Router);
   protected secciones = SECCIONES;
+  // el aviso se ve en todas las páginas mientras los datos sean simulados
+  protected simulado = toSignal(inject(Catalogos).simulado.pipe(catchError(() => of(false))), {
+    initialValue: false,
+  });
   private contenido = viewChild.required<ElementRef<HTMLElement>>('contenido');
 
   constructor() {

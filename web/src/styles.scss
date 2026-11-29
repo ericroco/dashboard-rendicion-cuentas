@@ -10,10 +10,39 @@ html {
         primary: mat.$azure-palette,
         tertiary: mat.$blue-palette,
       ),
-      typography: Roboto,
-      density: 0,
+      typography: (
+        // el nombre termina en número: sin comillas la regla font queda inválida
+        plain-family: "'Source Sans 3', system-ui, sans-serif",
+        brand-family: "'Source Sans 3', system-ui, sans-serif",
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
+      density: -1,
     )
   );
+
+  // superficies neutras: sin el tinte lila que Material deriva del color primario
+  --mat-sys-surface: #ffffff;
+  --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-container-low: #f6f7f9;
+  --mat-sys-surface-container: #eff1f4;
+  --mat-sys-surface-container-high: #e8ebef;
+  --mat-sys-surface-container-highest: #e1e5ea;
+  --mat-sys-on-surface: #1b1f24;
+  --mat-sys-on-surface-variant: #4b5563;
+  --mat-sys-outline: #8a94a3;
+  --mat-sys-outline-variant: #d8dde4;
+
+  // esquinas sobrias en botones, campos y menús
+  --mat-sys-corner-full: 6px;
+  --mat-sys-corner-extra-small: 4px;
+  --mat-sys-corner-small: 6px;
+
+  // tinta institucional y aviso de datos simulados
+  --tinta-marca: #0b2f5b;
+  --aviso-simulado-fondo: #fff6e0;
+  --aviso-simulado-borde: #c98a00;
 }
 
 body {
@@ -21,28 +50,39 @@ body {
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
+  font-size: 1rem;
   margin: 0;
   min-height: 100%;
+  font-feature-settings: 'tnum' 1;
 }
 
 // ##### piezas comunes de las páginas
 
 .pagina__titulo {
-  margin: 0 0 0.5rem;
-  font: var(--mat-sys-headline-medium);
+  margin: 0 0 0.375rem;
+  font: var(--mat-sys-headline-small);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .pagina__bajada {
-  max-width: 48rem;
+  max-width: 46rem;
   margin: 0 0 1.5rem;
   color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-body-large);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.seccion__titulo {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
 }
 
 .aviso {
   margin: 1rem 0;
-  padding: 1rem 1.25rem;
-  border-radius: 8px;
+  padding: 0.875rem 1rem;
+  border-left: 3px solid var(--mat-sys-outline);
   background: var(--mat-sys-surface-container-low);
 }
 
@@ -51,7 +91,7 @@ body {
   flex-wrap: wrap;
   gap: 0.75rem 1.5rem;
   align-items: center;
-  border-left: 4px solid var(--mat-sys-error);
+  border-left-color: var(--mat-sys-error);
 
   p {
     margin: 0;

@@ -76,7 +76,7 @@ describe('Api', () => {
 
   it('consulta períodos, resumen y territorios', () => {
     api.periodos().subscribe();
-    api.resumen(2024).subscribe();
+    api.resumen({ anio: 2024 }).subscribe();
     api.territorios('CANTON').subscribe();
 
     control.expectOne('/api/periodos').flush([]);

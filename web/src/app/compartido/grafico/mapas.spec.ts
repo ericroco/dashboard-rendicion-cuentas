@@ -23,8 +23,8 @@ describe('Mapas', () => {
   it('descarga cada mapa una sola vez y lo registra en ECharts', () => {
     const recibidos: MapaCargado[] = [];
 
-    mapas.cargar('provincias').subscribe((m) => recibidos.push(m));
-    mapas.cargar('provincias').subscribe((m) => recibidos.push(m));
+    mapas.cargar({ nivel: 'PROVINCIA' }).subscribe((m) => recibidos.push(m));
+    mapas.cargar({ nivel: 'PROVINCIA' }).subscribe((m) => recibidos.push(m));
     control.expectOne('/mapas/provincias.json').flush(MAPA_PRUEBA);
 
     expect(recibidos).toHaveLength(2);
@@ -40,13 +40,13 @@ describe('Mapas', () => {
 
   it('si la descarga falla se puede volver a pedir', () => {
     let error: unknown;
-    mapas.cargar('provincias').subscribe({ error: (e: unknown) => (error = e) });
+    mapas.cargar({ nivel: 'PROVINCIA' }).subscribe({ error: (e: unknown) => (error = e) });
     control
       .expectOne('/mapas/provincias.json')
       .flush({}, { status: 404, statusText: 'No encontrado' });
 
     let cargado: MapaCargado | undefined;
-    mapas.cargar('provincias').subscribe((m) => (cargado = m));
+    mapas.cargar({ nivel: 'PROVINCIA' }).subscribe((m) => (cargado = m));
     control.expectOne('/mapas/provincias.json').flush(MAPA_PRUEBA);
 
     expect(error).toBeTruthy();

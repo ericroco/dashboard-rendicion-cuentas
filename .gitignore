@@ -6,9 +6,12 @@
 ##### Documentos personales y del CPCCS (acuerdo de confidencialidad)
 # notas, preguntas, acta, requisitos y esquema de la base origen
 docs/
+/Notas CPCCS.txt
 
 ##### Datos y respaldos (nunca al repositorio)
 *.csv
+# excepción: catálogo público del INEC que usan los mapas
+!db/dpa_2026.csv
 *.xlsx
 *.xls
 *.dump
@@ -17,6 +20,7 @@ docs/
 
 # GeoJSON original de HDX; los mapas salen de web/scripts/generar-mapas.mjs
 /ecuador.geojson
+/parroquias.geojson
 
 ##### Python
 __pycache__/

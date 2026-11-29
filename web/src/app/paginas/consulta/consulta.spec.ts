@@ -6,13 +6,13 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { fila_cumplimiento } from '../../../testing/datos';
+import { fila_cumplimiento, responder_catalogos } from '../../../testing/datos';
 import { EstadoFiltros } from '../../core/estado-filtros';
 import { FilaCumplimiento } from '../../core/modelos';
-import { Instituciones } from './instituciones';
+import { Consulta } from './consulta';
 
-describe('Instituciones', () => {
-  let fixture: ComponentFixture<Instituciones>;
+describe('Consulta', () => {
+  let fixture: ComponentFixture<Consulta>;
   let control: HttpTestingController;
   let el: HTMLElement;
   const crear_original = URL.createObjectURL;
@@ -20,14 +20,15 @@ describe('Instituciones', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Instituciones],
+      imports: [Consulta],
       providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Instituciones);
+    fixture = TestBed.createComponent(Consulta);
     control = TestBed.inject(HttpTestingController);
     el = fixture.nativeElement;
-    control.expectOne('/api/periodos').flush([]);
+    TestBed.tick();
+    responder_catalogos(control);
   });
 
   afterEach(() => {
@@ -61,8 +62,8 @@ describe('Instituciones', () => {
 
     expect(renglones).toHaveLength(2);
     expect(renglones[0].textContent).toContain('Sujeto 1');
-    expect(renglones[0].textContent).toContain('Institución');
-    expect(renglones[0].textContent).toContain('Sí');
+    expect(renglones[0].textContent).toContain('Sin territorio');
+    expect(renglones[0].textContent).toContain('Cumplido');
     expect(renglones[0].textContent).toContain('Cumplido');
     expect(el.querySelector('.paginacion')).toBeNull();
   });
@@ -85,7 +86,7 @@ describe('Instituciones', () => {
 
   it('avisa si no hay sujetos o si falla la carga', async () => {
     await responder_lista([]);
-    expect(el.textContent).toContain('No hay sujetos obligados para este filtro.');
+    expect(el.textContent).toContain('No hay sujetos obligados para esta consulta.');
 
     TestBed.inject(EstadoFiltros).anio.set(2025);
     await responder_lista('error');

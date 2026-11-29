@@ -31,7 +31,7 @@ export const TINTA = {
   eje: '#c2c2c2',
 } as const;
 
-export const FUENTE = 'Roboto, system-ui, sans-serif';
+export const FUENTE = "'Source Sans 3', system-ui, sans-serif";
 
 export interface TablaDatos {
   columnas: readonly string[];

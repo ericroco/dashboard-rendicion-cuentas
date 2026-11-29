@@ -1,32 +1,15 @@
 :host {
   display: block;
+  margin-bottom: 0.5rem;
 }
 
 .filtros {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-}
-
-.filtros__periodo {
-  flex: 1 1 12rem;
-  max-width: 16rem;
-}
-
-.filtros__tipo {
-  flex: 1 1 20rem;
-  max-width: 26rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  gap: 0 0.75rem;
 }
 
 .filtros__error {
   margin: 0;
   color: var(--mat-sys-error);
-}
-
-@media (max-width: 599px) {
-  .filtros__periodo,
-  .filtros__tipo {
-    flex-basis: 100%;
-    max-width: none;
-  }
 }

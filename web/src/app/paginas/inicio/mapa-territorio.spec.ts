@@ -1,10 +1,11 @@
 import { MAPA_PRUEBA, TERRITORIO_PRUEBA, fila_territorio } from '../../../testing/datos';
 import { MapaCargado } from '../../compartido/grafico/mapas';
-import { descripcion_mapa, opciones_mapa, tabla_mapa, unir } from './mapa-provincias';
+import { descripcion_mapa, opciones_mapa, tabla_mapa, unir } from './mapa-territorio';
 
 const MAPA: MapaCargado = {
   id: 'ecuador-provincias',
-  regiones: MAPA_PRUEBA.features.map((f) => f.properties),
+  nivel: 'PROVINCIA',
+  regiones: MAPA_PRUEBA.features.map((feature) => feature.properties),
 };
 
 interface DatoMapa {
@@ -82,7 +83,7 @@ describe('mapa por provincia', () => {
     const dato = opciones_simuladas.series[0].data[0];
 
     expect(descripcion_mapa(simuladas, MAPA, 2025)).toBe(
-      'Datos simulados: las provincias y los valores no son reales. ' +
+      'Datos simulados: los valores no son reales. ' +
         'Porcentaje de cumplimiento por provincia en 2025. Solo hay datos de Azuay, 50,0 %. ' +
         'Sin datos en 3 de las 4 zonas del mapa.',
     );
@@ -93,6 +94,7 @@ describe('mapa por provincia', () => {
 
   it('lo dice cuando ninguna provincia tiene el estado determinado', () => {
     const sin_estado = unir([fila_territorio('01', 'x', 0, 0, 3)], MAPA);
+    // f es el primer parámetro del filtro de regiones
     expect(descripcion_mapa(sin_estado, MAPA, 2025)).toBe(
       'Porcentaje de cumplimiento por provincia en 2025. ' +
         'Ninguna provincia tiene todavía el estado determinado. Sin datos en 4 de las 4 zonas del mapa.',

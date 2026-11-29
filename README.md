@@ -65,19 +65,22 @@ Las variables `ORIGEN_*` todavía no se usan.
 
 ### 3. Data Mart
 
-Crear una base vacía llamada `dm_rendicion` (con `createdb dm_rendicion` o desde pgAdmin) y luego:
+Crear una base vacía llamada `dm_rendicion` (con `createdb dm_rendicion` o desde pgAdmin) y luego cargar el esquema y el catálogo de provincias, cantones y parroquias del INEC:
 
 ```bash
 .venv\Scripts\python -m db.ejecutar_sql db/datamart.sql
+.venv\Scripts\python -m db.ejecutar_sql db/dpa_2026.sql
 ```
 
-Para cargar los datos simulados (2022-2025, 6 provincias, 450 instituciones y 60 autoridades):
+`db/dpa_2026.sql` sale del Clasificador Geográfico Estadístico 2026 del INEC con `python -m db.generar_dpa "<ruta al xlsx>"`.
+
+Para cargar los datos simulados (2022-2025, todas las provincias, cantones y parroquias rurales, 2.624 sujetos obligados de 19 subtipos):
 
 ```bash
 .venv\Scripts\python -m db.ejecutar_sql db/datos_simulados.sql
 ```
 
-Las provincias simuladas se dibujan sobre las provincias 01 a 06 del INEC (Azuay a Chimborazo) solo para poder verlas en el mapa. El dashboard avisa que son datos simulados.
+Los territorios son los reales del INEC; lo simulado son los sujetos obligados y su cumplimiento. El dashboard avisa en todas las páginas que son datos simulados.
 
 Se quitan con `db/borrar_datos_simulados.sql`. El ejecutor se niega a correr si `PGHOST` no es local.
 
@@ -132,11 +135,13 @@ Todas piden token, menos `/health` y `/periodos`.
 | GET | `/sujetos` | Sujetos obligados |
 | GET | `/cumplimiento` | Estado de cumplimiento por sujeto y año |
 | GET | `/cumplimiento/resumen` | Totales por año y tipo de sujeto |
-| GET | `/cumplimiento/territorio` | Totales por provincia o cantón, con el código del mapa |
+| GET | `/cumplimiento/territorio` | Totales por provincia, cantón o parroquia, con el código del mapa |
+| GET | `/cumplimiento/subtipos` | Totales por subtipo de sujeto (GAD municipal, universidad pública, alcalde…) |
+| GET | `/tipos` | Tipos y subtipos de sujeto obligado |
 | GET | `/territorios` | Provincias y cantones |
 | GET | `/descargas/cumplimiento` | Descarga en `csv`, `json` o `xlsx` |
 
-Filtros: `anio` y `tipo_sujeto` (`GAD`, `FUNCION_ESTADO`, `EDUCACION_SUPERIOR`, `SIN_CLASIFICAR`). Paginación con `limite` y `desde`. `/territorios` y `/cumplimiento/territorio` aceptan `nivel` (`PROVINCIA` o `CANTON`).
+Filtros: `anio`, `tipo_sujeto` (`GAD`, `FUNCION_ESTADO`, `EDUCACION_SUPERIOR`, `SIN_CLASIFICAR`), `subtipo` y territorio por código del INEC (`provincia` de 2 dígitos, `canton` de 4, `parroquia` de 6). `/cumplimiento` y las descargas aceptan además `estado` y `q` (búsqueda por nombre). Paginación con `limite` y `desde`. `/territorios` y `/cumplimiento/territorio` aceptan `nivel` (`PROVINCIA`, `CANTON` o `PARROQUIA`).
 
 ## Mapas
 
@@ -145,8 +150,10 @@ Filtros: `anio` y `tipo_sujeto` (`GAD`, `FUNCION_ESTADO`, `EDUCACION_SUPERIOR`, 
 Para regenerarlos, descargar ese archivo y correr desde `web/`:
 
 ```bash
-node scripts/generar-mapas.mjs ../ecuador.geojson
+node scripts/generar-mapas.mjs ../ecuador.geojson ../parroquias.geojson
 ```
+
+Las parroquias salen de la capa "Parroquias del Ecuador" (INEC, DPA 2012) publicada en ArcGIS, y los nombres, del Clasificador Geográfico Estadístico 2026 del INEC (`db/dpa_2026.csv`). Se guarda un archivo por provincia en `web/public/mapas/parroquias/` para que el navegador solo baje la que se está viendo. Los cantones y parroquias creados después de 2012 aparecen en los filtros, pero no tienen polígono en el mapa.
 
 El script corrige nombres mal codificados (Logroño, Rumiñahui), quita franjas sueltas entre cantones, simplifica las formas, une los cantones en provincias y acerca Galápagos al continente. Usa [mapshaper](https://github.com/mbloch/mapshaper) con `npx`, sin agregarlo al proyecto.
 

@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { RESUMEN_PRUEBA, preparar_echarts } from '../../../testing/datos';
+import { RESUMEN_PRUEBA, preparar_echarts, responder_catalogos } from '../../../testing/datos';
 import { ResumenTipo } from '../../core/modelos';
 import { filtrar } from '../../core/resumen';
 import { Comparativo } from './comparativo';
@@ -29,7 +29,7 @@ describe('Comparativo', () => {
 
   async function responder(respuesta: readonly ResumenTipo[] | 'error'): Promise<void> {
     TestBed.tick();
-    control.expectOne('/api/periodos').flush([]);
+    responder_catalogos(control);
     const peticion = control.expectOne((r) => r.url === '/api/cumplimiento/resumen');
     if (respuesta === 'error') {
       peticion.flush({}, { status: 500, statusText: 'Error' });

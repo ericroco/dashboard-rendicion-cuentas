@@ -1,6 +1,6 @@
 import type { EChartsCoreOption } from 'echarts/core';
 
-import { MapaCargado } from '../../compartido/grafico/mapas';
+import { MapaCargado, NivelMapa } from '../../compartido/grafico/mapas';
 import {
   FUENTE,
   RAMPA_SECUENCIAL,
@@ -28,7 +28,19 @@ interface PuntoMapa {
   data?: DatoMapa | null;
 }
 
-const AVISO_SIMULADO = 'Datos simulados: las provincias y los valores no son reales.';
+interface NombreNivel {
+  singular: string;
+  columna: string;
+  ninguno: string;
+}
+
+export const NOMBRES_NIVEL: Readonly<Record<NivelMapa, NombreNivel>> = {
+  PROVINCIA: { singular: 'provincia', columna: 'Provincia', ninguno: 'Ninguna provincia' },
+  CANTON: { singular: 'cantón', columna: 'Cantón', ninguno: 'Ningún cantón' },
+  PARROQUIA: { singular: 'parroquia', columna: 'Parroquia', ninguno: 'Ninguna parroquia' },
+};
+
+const AVISO_SIMULADO = 'Datos simulados: los valores no son reales.';
 
 // ##### cruce de la API con el mapa, por código INEC
 
@@ -55,7 +67,7 @@ function texto_tooltip(punto: PuntoMapa, mapa: MapaCargado): string {
   return (fila.es_simulado ? [...lineas, 'Datos simulados'] : lineas).join('<br/>');
 }
 
-// ##### mapa coroplético: % de cumplimiento por provincia
+// ##### mapa coroplético: % de cumplimiento por territorio
 
 const LEYENDA_SIN_DATOS = {
   type: 'group',
@@ -126,9 +138,16 @@ export function opciones_mapa(filas: readonly FilaMapa[], mapa: MapaCargado): EC
   };
 }
 
-export function tabla_mapa(filas: readonly FilaMapa[]): TablaDatos {
+export function tabla_mapa(filas: readonly FilaMapa[], nivel: NivelMapa = 'PROVINCIA'): TablaDatos {
   return {
-    columnas: ['Provincia', 'Cumplimiento', 'Cumplidos', 'Incumplidos', 'Sin determinar', 'Total'],
+    columnas: [
+      NOMBRES_NIVEL[nivel].columna,
+      'Cumplimiento',
+      'Cumplidos',
+      'Incumplidos',
+      'Sin determinar',
+      'Total',
+    ],
     filas: filas.map((f) => [
       f.region,
       formato_pct(f.pct_cumplimiento),
@@ -142,10 +161,10 @@ export function tabla_mapa(filas: readonly FilaMapa[]): TablaDatos {
 
 // ##### descripción para lectores de pantalla (también se ve bajo el título)
 
-function extremos(ordenadas: readonly FilaMapa[]): string {
+function extremos(ordenadas: readonly FilaMapa[], nivel: NivelMapa): string {
   const dato = (f: FilaMapa) => `${f.region}, ${formato_pct(f.pct_cumplimiento)}`;
   if (ordenadas.length === 0) {
-    return 'Ninguna provincia tiene todavía el estado determinado.';
+    return `${NOMBRES_NIVEL[nivel].ninguno} tiene todavía el estado determinado.`;
   }
   if (ordenadas.length === 1) {
     return `Solo hay datos de ${dato(ordenadas[0])}.`;
@@ -162,10 +181,13 @@ export function descripcion_mapa(
     .filter((f) => f.pct_cumplimiento !== null)
     .sort((a, b) => (b.pct_cumplimiento ?? 0) - (a.pct_cumplimiento ?? 0));
   const zonas = mapa.regiones.length;
+  const sin_datos = zonas - con_pct.length;
   const texto = [
-    `Porcentaje de cumplimiento por provincia en ${anio}.`,
-    extremos(con_pct),
-    `Sin datos en ${zonas - con_pct.length} de las ${zonas} zonas del mapa.`,
-  ].join(' ');
+    `Porcentaje de cumplimiento por ${NOMBRES_NIVEL[mapa.nivel].singular} en ${anio}.`,
+    extremos(con_pct, mapa.nivel),
+    sin_datos > 0 ? `Sin datos en ${sin_datos} de las ${zonas} zonas del mapa.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   return filas.some((f) => f.es_simulado) ? `${AVISO_SIMULADO} ${texto}` : texto;
 }

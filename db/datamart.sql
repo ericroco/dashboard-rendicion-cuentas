@@ -50,6 +50,11 @@ create table ref.regla_cumplimiento (
     confirmado       boolean not null default false,
     vigente_desde    date
 );
+-- la regla la confirmó el CPCCS; falta saber qué columna del origen marca el informe finalizado
+insert into ref.regla_cumplimiento (version, descripcion, fuente_documento, confirmado) values
+    (1, 'Criterio A: cumple quien finalizó y cargó el informe en el sistema dentro del período '
+        'y obtuvo el código QR; incumple quien no lo presentó a tiempo.',
+     'Reunión con el CPCCS', true);
 
 create table ref.mapa_estado_cumplimiento (
     id                  serial primary key,
@@ -78,6 +83,45 @@ insert into ref.tipo_sujeto values
     ('FUNCION_ESTADO', 'Función del Estado'),
     ('EDUCACION_SUPERIOR', 'Educación Superior'),
     ('SIN_CLASIFICAR', 'Sin clasificar');
+
+-- subtipos que nombró el CPCCS en la reunión; se confirman con su documento de definiciones
+create table ref.subtipo_sujeto (
+    subtipo_cod     varchar(30) primary key,
+    tipo_sujeto_cod varchar(20) not null references ref.tipo_sujeto,
+    clase_sujeto    varchar(11) not null check (clase_sujeto in ('INSTITUCION', 'AUTORIDAD')),
+    nombre          varchar(80) not null,
+    orden           smallint not null,
+    confirmado      boolean not null default false
+);
+insert into ref.subtipo_sujeto (subtipo_cod, tipo_sujeto_cod, clase_sujeto, nombre, orden) values
+    ('FUNCION_EJECUTIVA',        'FUNCION_ESTADO',     'INSTITUCION', 'Función Ejecutiva', 10),
+    ('FUNCION_LEGISLATIVA',      'FUNCION_ESTADO',     'INSTITUCION', 'Función Legislativa', 11),
+    ('FUNCION_JUDICIAL',         'FUNCION_ESTADO',     'INSTITUCION', 'Función Judicial', 12),
+    ('FUNCION_ELECTORAL',        'FUNCION_ESTADO',     'INSTITUCION', 'Función Electoral', 13),
+    ('FUNCION_TRANSPARENCIA',    'FUNCION_ESTADO',     'INSTITUCION', 'Función de Transparencia y Control Social', 14),
+    ('GAD_PROVINCIAL',           'GAD',                'INSTITUCION', 'GAD provincial', 20),
+    ('GAD_MUNICIPAL',            'GAD',                'INSTITUCION', 'GAD municipal', 21),
+    ('GAD_PARROQUIAL',           'GAD',                'INSTITUCION', 'GAD parroquial rural', 22),
+    ('MANCOMUNIDAD',             'GAD',                'INSTITUCION', 'Mancomunidad', 23),
+    ('EMPRESA_PUBLICA',          'GAD',                'INSTITUCION', 'Empresa pública', 24),
+    ('UNIVERSIDAD_PUBLICA',      'EDUCACION_SUPERIOR', 'INSTITUCION', 'Universidad pública', 30),
+    ('UNIVERSIDAD_COFINANCIADA', 'EDUCACION_SUPERIOR', 'INSTITUCION', 'Universidad cofinanciada', 31),
+    ('MEDIO_COMUNICACION',       'SIN_CLASIFICAR',     'INSTITUCION', 'Medio de comunicación', 40),
+    ('PREFECTO',                 'GAD',                'AUTORIDAD',   'Prefecto o prefecta', 50),
+    ('ALCALDE',                  'GAD',                'AUTORIDAD',   'Alcalde o alcaldesa', 51),
+    ('CONCEJAL',                 'GAD',                'AUTORIDAD',   'Concejal o concejala', 52),
+    ('VOCAL_PARROQUIAL',         'GAD',                'AUTORIDAD',   'Vocal de junta parroquial', 53),
+    ('ASAMBLEISTA',              'FUNCION_ESTADO',     'AUTORIDAD',   'Asambleísta', 54),
+    ('CONSEJERO_CPCCS',          'FUNCION_ESTADO',     'AUTORIDAD',   'Consejero o consejera del CPCCS', 55);
+
+-- División Político Administrativa del INEC; se carga con db/dpa_2026.sql
+create table ref.dpa (
+    codigo       varchar(6) primary key,
+    nivel        varchar(10) not null check (nivel in ('PROVINCIA', 'CANTON', 'PARROQUIA')),
+    nombre       varchar(120) not null,
+    codigo_padre varchar(6) references ref.dpa,
+    version      varchar(10) not null
+);
 
 create table ref.mapa_tipo_sujeto (
     id              serial primary key,
@@ -189,6 +233,7 @@ create table dm.dim_sujeto_obligado (
     autoridad_key   int references dm.dim_autoridad,
     nombre_mostrar  varchar(500),
     tipo_sujeto_key smallint references dm.dim_tipo_sujeto,
+    subtipo_cod     varchar(30) references ref.subtipo_sujeto,
     territorio_key  int references dm.dim_territorio,
     check (num_nonnulls(institucion_key, autoridad_key) = 1)
 );
@@ -247,8 +292,10 @@ select
     f.periodo_key,
     coalesce(f.tipo_sujeto_key, 0)  as tipo_sujeto_key,
     s.clase_sujeto,
+    coalesce(s.subtipo_cod, '')     as subtipo_cod,
     coalesce(t.provincia_key, 0)    as provincia_key,
     coalesce(t.canton_key, 0)       as canton_key,
+    case when t.nivel = 'PARROQUIA' then t.territorio_key else 0 end as parroquia_key,
     count(*)                                                  as total_sujetos,
     count(*) filter (where f.estado_cumplimiento = 'CUMPLIDO')   as total_cumplido,
     count(*) filter (where f.estado_cumplimiento = 'INCUMPLIDO') as total_incumplido,
@@ -259,9 +306,10 @@ select
 from dm.fact_cumplimiento f
 join dm.dim_sujeto_obligado s on s.sujeto_key = f.sujeto_key
 left join dm.dim_territorio t on t.territorio_key = f.territorio_key
-group by 1, 2, 3, 4, 5;
+group by 1, 2, 3, 4, 5, 6, 7;
 create unique index uq_agg_cumplimiento on dm.agg_cumplimiento_periodo
-    (periodo_key, tipo_sujeto_key, clase_sujeto, provincia_key, canton_key);
+    (periodo_key, tipo_sujeto_key, clase_sujeto, subtipo_cod, provincia_key, canton_key,
+     parroquia_key);
 
 ----- logs de acceso a la API (RNF-09), particionados por mes
 

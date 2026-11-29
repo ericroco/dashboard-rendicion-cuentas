@@ -4,6 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
+import { responder_catalogos } from '../../../testing/datos';
 
 import { EstadoFiltros } from '../../core/estado-filtros';
 import { BarraFiltros } from './barra-filtros';
@@ -31,7 +32,8 @@ describe('BarraFiltros', () => {
   const selector = (clase: string) => loader.getHarness(MatSelectHarness.with({ ancestor: clase }));
 
   it('lista los períodos publicados', async () => {
-    control.expectOne('/api/periodos').flush([
+    TestBed.tick();
+    responder_catalogos(control, [
       { anio: 2024, etiqueta: '2024' },
       { anio: 2025, etiqueta: '2025' },
     ]);
@@ -45,23 +47,27 @@ describe('BarraFiltros', () => {
   });
 
   it('avisa cuando no hay períodos publicados', async () => {
-    control.expectOne('/api/periodos').flush([]);
+    TestBed.tick();
+    responder_catalogos(control);
     await fixture.whenStable();
 
     expect(el.textContent).toContain('Aún no hay períodos publicados');
   });
 
   it('muestra un error si no cargan los períodos', async () => {
+    TestBed.tick();
     control.expectOne('/api/periodos').flush({}, { status: 500, statusText: 'Error' });
+    responder_catalogos(control, null);
     await fixture.whenStable();
 
     expect(el.querySelector('[role="alert"]')?.textContent).toContain(
-      'No se pudieron cargar los períodos',
+      'No se pudieron cargar las opciones de los filtros',
     );
   });
 
   it('elegir un tipo cambia el filtro y "Todos" lo limpia', async () => {
-    control.expectOne('/api/periodos').flush([]);
+    TestBed.tick();
+    responder_catalogos(control);
     const estado = TestBed.inject(EstadoFiltros);
     const tipo = await selector('.filtros__tipo');
 
@@ -76,7 +82,8 @@ describe('BarraFiltros', () => {
 
   it('puede ocultar el filtro de período', async () => {
     fixture.componentRef.setInput('con_periodo', false);
-    control.expectOne('/api/periodos').flush([]);
+    TestBed.tick();
+    responder_catalogos(control);
     await fixture.whenStable();
 
     expect(el.querySelector('.filtros__periodo')).toBeNull();

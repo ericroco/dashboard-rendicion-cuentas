@@ -9,6 +9,7 @@
     echarts
     [options]="opciones()"
     [autoResize]="true"
+    (chartClick)="al_clic($event)"
     role="img"
     [attr.aria-label]="descripcion()"
   ></div>

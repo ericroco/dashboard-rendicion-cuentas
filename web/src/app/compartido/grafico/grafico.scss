@@ -2,23 +2,25 @@
   display: block;
 }
 
+// una regla arriba en vez de una caja: se lee como un informe, no como un tablero de tarjetas
 .grafico {
   margin: 0;
-  padding: 1.25rem 1.5rem 1rem;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 8px;
-  background: var(--mat-sys-surface);
+  padding: 0.875rem 0 0.5rem;
+  border-top: 2px solid var(--mat-sys-on-surface);
 }
 
 .grafico__titulo {
   margin: 0;
-  font: var(--mat-sys-title-medium);
+  font-size: 1.125rem;
+  font-weight: 700;
 }
 
 .grafico__descripcion {
+  max-width: 62rem;
   margin: 0.25rem 0 0;
   color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-body-small);
+  font-size: 0.9375rem;
+  line-height: 1.45;
 }
 
 .grafico__lienzo {

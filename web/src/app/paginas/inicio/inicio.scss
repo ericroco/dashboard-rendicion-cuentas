@@ -1,89 +1,155 @@
-.cifras {
-  margin: 0.5rem 0 1.5rem;
+// ##### lectura principal: una frase y sus cifras de apoyo
+
+.lectura {
+  margin: 0.75rem 0 2.25rem;
+  padding-left: 1rem;
+  border-left: 4px solid var(--tinta-marca);
 }
 
-.cifras__titulo {
+.lectura__ambito {
   margin: 0;
-  font: var(--mat-sys-title-large);
-}
-
-.cifras__tipo {
   color: var(--mat-sys-on-surface-variant);
-  font-weight: 400;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
-.cifras__nota {
-  margin: 0.25rem 0 0;
+.lectura__frase {
+  max-width: 40rem;
+  margin: 0.375rem 0 0.25rem;
+  font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+  line-height: 1.25;
+}
+
+.lectura__cifra {
+  color: var(--tinta-marca);
+  font-weight: 700;
+}
+
+.lectura__nota {
+  margin: 0;
   color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-body-small);
+  font-size: 0.9375rem;
 }
 
-.cifras__lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 0.75rem;
-  margin: 1rem 0 0;
+.cifras {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.75rem;
+  margin: 1.25rem 0 0;
 }
-
-// ##### cifras
 
 .cifra {
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 8px;
-  background: var(--mat-sys-surface);
+  padding: 0 1.5rem;
+  border-left: 1px solid var(--mat-sys-outline-variant);
+
+  &:first-child {
+    padding-left: 0;
+    border-left: none;
+  }
 
   dt {
     color: var(--mat-sys-on-surface-variant);
-    font: var(--mat-sys-label-large);
+    font-size: 0.875rem;
   }
 
   dd {
-    margin: 0;
+    margin: 0.125rem 0 0;
+    font-size: 1.5rem;
+    font-weight: 600;
   }
 }
 
-.cifra__valor {
-  margin-top: 0.5rem;
-  font: var(--mat-sys-headline-medium);
-  font-weight: 500;
+// ##### mapa y gráfico por tipo, lado a lado en pantallas anchas
+
+.tablero {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 2rem;
+  align-items: start;
 }
 
-.cifra__detalle {
-  font: var(--mat-sys-body-small);
-}
-
-// la cifra que responde la pregunta principal manda en la jerarquía
-.cifra--principal {
-  grid-column: span 2;
-  border-color: transparent;
-  background: var(--mat-sys-primary-container);
-  color: var(--mat-sys-on-primary-container);
-
-  dt {
-    color: inherit;
-  }
-
-  .cifra__valor {
-    font: var(--mat-sys-display-medium);
-  }
-}
-
-@media (max-width: 599px) {
-  .cifra--principal {
-    grid-column: 1 / -1;
-  }
-}
-
-// ##### mapa
-
-.inicio__mapa {
+.mapa {
   --alto-grafico: 30rem;
-  margin-top: 1.5rem;
+}
+
+.migas ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.migas li + li::before {
+  content: '›';
+  margin-right: 0.25rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.migas__enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mat-sys-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.nota {
+  margin: 0.25rem 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.evolucion {
+  display: block;
+  margin-top: 2.25rem;
+}
+
+// ##### explicación del criterio de cumplimiento
+
+.explicacion {
+  margin-top: 2.5rem;
+  padding-top: 0.875rem;
+  border-top: 2px solid var(--mat-sys-on-surface);
+}
+
+.explicacion__columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 0.5rem 2.5rem;
+  line-height: 1.5;
+
+  p {
+    max-width: 36rem;
+    margin: 0 0 0.75rem;
+  }
+}
+
+.fases {
+  margin: 0;
+  padding-left: 1.25rem;
+
+  li {
+    margin-bottom: 0.5rem;
+  }
+}
+
+@media (max-width: 959px) {
+  .tablero {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 599px) {
-  .inicio__mapa {
+  .mapa {
     --alto-grafico: 22rem;
+  }
+
+  .cifra {
+    padding: 0 1rem;
   }
 }

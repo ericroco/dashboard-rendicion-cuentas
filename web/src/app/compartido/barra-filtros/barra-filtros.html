@@ -8,7 +8,7 @@
         canSelectNullableOptions
       >
         <mat-option [value]="null">Todos los períodos</mat-option>
-        @for (periodo of periodos() ?? []; track periodo.anio) {
+        @for (periodo of lista_periodos(); track periodo.anio) {
           <mat-option [value]="periodo.anio">{{ periodo.etiqueta }}</mat-option>
         }
       </mat-select>
@@ -22,7 +22,7 @@
     <mat-label>Tipo de sujeto obligado</mat-label>
     <mat-select
       [value]="estado.tipo_sujeto()"
-      (valueChange)="estado.tipo_sujeto.set($event)"
+      (valueChange)="estado.elegir_tipo($event)"
       canSelectNullableOptions
     >
       <mat-option [value]="null">Todos los tipos</mat-option>
@@ -31,10 +31,58 @@
       }
     </mat-select>
   </mat-form-field>
+
+  @if (subtipos().length) {
+    <mat-form-field class="filtros__subtipo">
+      <mat-label>Subtipo</mat-label>
+      <mat-select
+        [value]="estado.subtipo()"
+        (valueChange)="estado.subtipo.set($event)"
+        canSelectNullableOptions
+      >
+        <mat-option [value]="null">Todos</mat-option>
+        @for (subtipo of subtipos(); track subtipo.subtipo) {
+          <mat-option [value]="subtipo.subtipo">{{ subtipo.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+
+  <mat-form-field class="filtros__provincia">
+    <mat-label>Provincia</mat-label>
+    <mat-select
+      [value]="estado.provincia()"
+      (valueChange)="estado.elegir_provincia($event)"
+      canSelectNullableOptions
+    >
+      <mat-option [value]="null">Todo el país</mat-option>
+      @for (provincia of lista_provincias(); track provincia.codigo_cartografia) {
+        <mat-option [value]="provincia.codigo_cartografia">{{ provincia.nombre }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field class="filtros__canton">
+    <mat-label>Cantón</mat-label>
+    <mat-select
+      [value]="estado.canton()"
+      (valueChange)="estado.elegir_canton($event)"
+      [disabled]="!estado.provincia()"
+      canSelectNullableOptions
+    >
+      <mat-option [value]="null">Todos los cantones</mat-option>
+      @for (canton of lista_cantones(); track canton.codigo_cartografia) {
+        <mat-option [value]="canton.codigo_cartografia">{{ canton.nombre }}</mat-option>
+      }
+    </mat-select>
+    @if (!estado.provincia()) {
+      <mat-hint>Elija primero una provincia</mat-hint>
+    }
+  </mat-form-field>
 </div>
 
 @if (error()) {
   <p class="filtros__error" role="alert">
-    No se pudieron cargar los períodos. Intente de nuevo más tarde.
+    No se pudieron cargar las opciones de los filtros. Intente de nuevo más tarde.
   </p>
 }

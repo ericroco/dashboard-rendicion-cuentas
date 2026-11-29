@@ -1,6 +1,7 @@
-<h1 class="pagina__titulo">Cumplimiento de la rendición de cuentas</h1>
+<h1 class="pagina__titulo">Rendición de cuentas de los sujetos obligados</h1>
 <p class="pagina__bajada">
-  Estado de cumplimiento de los sujetos obligados por período y tipo de sujeto.
+  Quiénes rindieron cuentas a tiempo ante el CPCCS, por período, tipo de sujeto y territorio. Use
+  los filtros o haga clic en el mapa para ver una provincia o un cantón.
 </p>
 
 <app-barra-filtros />
@@ -15,60 +16,142 @@
 } @else if (filas().length === 0) {
   <p class="aviso" role="status">No hay datos publicados para este filtro.</p>
 } @else {
-  <section class="cifras" aria-labelledby="titulo-cifras">
-    <h2 id="titulo-cifras" class="cifras__titulo">
-      Período {{ anio() }} <span class="cifras__tipo">· {{ tipo_elegido() }}</span>
-    </h2>
-    @if (es_ultimo()) {
-      <p class="cifras__nota">Se muestra el último período publicado.</p>
-    }
+  <section class="lectura" aria-labelledby="titulo-lectura">
+    <h2 id="titulo-lectura" class="lectura__ambito">{{ ambito() }} · Período {{ anio() }}</h2>
+    <p class="lectura__frase">
+      @if (de_cada_100() !== null) {
+        <strong class="lectura__cifra">{{ de_cada_100() }} de cada 100</strong>
+        sujetos obligados rindieron cuentas a tiempo.
+      } @else {
+        Todavía no se conoce el estado de cumplimiento de este período.
+      }
+    </p>
+    <p class="lectura__nota">
+      {{ formato_pct(totales().pct_cumplimiento) }} de los sujetos con estado determinado
+      @if (cambio(); as diferencia) {
+        <span> · {{ formato_puntos(diferencia) }} frente a {{ anio()! - 1 }}</span>
+      }
+      @if (es_ultimo()) {
+        <span> · último período publicado</span>
+      }
+    </p>
 
-    <dl class="cifras__lista">
-      <div class="cifra cifra--principal">
-        <dt>Cumplimiento</dt>
-        <dd class="cifra__valor">{{ formato_pct(totales().pct_cumplimiento) }}</dd>
-        <dd class="cifra__detalle">de los sujetos con estado determinado</dd>
-      </div>
+    <dl class="cifras">
       <div class="cifra">
         <dt>Sujetos obligados</dt>
-        <dd class="cifra__valor">{{ formato_entero(totales().total) }}</dd>
+        <dd>{{ formato_entero(totales().total) }}</dd>
       </div>
       <div class="cifra">
         <dt><app-estado [estado]="'CUMPLIDO'" /></dt>
-        <dd class="cifra__valor">{{ formato_entero(totales().cumplido) }}</dd>
+        <dd>{{ formato_entero(totales().cumplido) }}</dd>
       </div>
       <div class="cifra">
         <dt><app-estado [estado]="'INCUMPLIDO'" /></dt>
-        <dd class="cifra__valor">{{ formato_entero(totales().incumplido) }}</dd>
+        <dd>{{ formato_entero(totales().incumplido) }}</dd>
       </div>
       <div class="cifra">
         <dt><app-estado [estado]="'SIN_DETERMINAR'" /></dt>
-        <dd class="cifra__valor">{{ formato_entero(totales().sin_determinar) }}</dd>
+        <dd>{{ formato_entero(totales().sin_determinar) }}</dd>
       </div>
     </dl>
   </section>
 
+  <div class="tablero">
+    <section class="tablero__mapa" aria-label="Mapa de cumplimiento">
+      <nav class="migas" aria-label="Territorio del mapa">
+        <ol>
+          <li>
+            @if (filtros.provincia()) {
+              <button type="button" class="migas__enlace" (click)="filtros.elegir_provincia(null)">
+                Todo el país
+              </button>
+            } @else {
+              <span aria-current="location">Todo el país</span>
+            }
+          </li>
+          @if (filtros.provincia()) {
+            <li>
+              @if (filtros.canton()) {
+                <button type="button" class="migas__enlace" (click)="filtros.elegir_canton(null)">
+                  {{ nombre_provincia() }}
+                </button>
+              } @else {
+                <span aria-current="location">{{ nombre_provincia() }}</span>
+              }
+            </li>
+          }
+          @if (filtros.canton()) {
+            <li>
+              <span aria-current="location">{{ nombre_canton() }}</span>
+            </li>
+          }
+        </ol>
+      </nav>
+
+      @if (grafico_mapa(); as g) {
+        <app-grafico
+          class="mapa"
+          [titulo]="titulo_mapa()"
+          [descripcion]="g.descripcion"
+          [opciones]="g.opciones"
+          [tabla]="g.tabla"
+          (region)="elegir_region($event)"
+        />
+      } @else if (mapa.error()) {
+        <div class="aviso aviso--error" role="alert">
+          <p>No se pudo cargar el mapa.</p>
+          <button mat-stroked-button type="button" (click)="mapa.reload()">Reintentar</button>
+        </div>
+      } @else if (mapa.isLoading()) {
+        <p class="aviso" role="status">Cargando mapa…</p>
+      }
+    </section>
+
+    <section class="tablero__tipos" aria-label="Cumplimiento por tipo">
+      <app-grafico
+        [titulo]="grafico_tipos().titulo"
+        [descripcion]="grafico_tipos().descripcion"
+        [opciones]="grafico_tipos().opciones"
+        [tabla]="grafico_tipos().tabla"
+      />
+      <p class="nota">
+        Cada tipo de sujeto se lee por separado: un municipio no se evalúa igual que una
+        universidad.
+      </p>
+    </section>
+  </div>
+
   <app-grafico
-    titulo="Cumplimiento por tipo de sujeto"
-    [descripcion]="grafico().descripcion"
-    [opciones]="grafico().opciones"
-    [tabla]="grafico().tabla"
+    class="evolucion"
+    titulo="Evolución del cumplimiento"
+    [descripcion]="evolucion().descripcion"
+    [opciones]="evolucion().opciones"
+    [tabla]="evolucion().tabla"
   />
 
-  @if (grafico_mapa(); as g) {
-    <app-grafico
-      class="inicio__mapa"
-      titulo="Cumplimiento por provincia"
-      [descripcion]="g.descripcion"
-      [opciones]="g.opciones"
-      [tabla]="g.tabla"
-    />
-  } @else if (mapa.error()) {
-    <div class="aviso aviso--error inicio__mapa" role="alert">
-      <p>No se pudo cargar el mapa.</p>
-      <button mat-stroked-button type="button" (click)="mapa.reload()">Reintentar</button>
+  <section class="explicacion" aria-labelledby="titulo-explicacion">
+    <h2 id="titulo-explicacion" class="seccion__titulo">¿Qué significa cumplir?</h2>
+    <div class="explicacion__columnas">
+      <div>
+        <p>
+          Un sujeto obligado <strong>cumple</strong> cuando finaliza y carga su informe de rendición
+          de cuentas en el sistema del CPCCS dentro del plazo y obtiene el código QR que lo
+          certifica. <strong>Incumple</strong> cuando no lo presenta a tiempo.
+        </p>
+        <p>
+          <strong>Sin determinar</strong> agrupa a quienes todavía no tienen un estado confirmado
+          para el período.
+        </p>
+      </div>
+      <ol class="fases">
+        <li><strong>Planificación.</strong> La institución conforma su equipo y se registra.</li>
+        <li><strong>Informe.</strong> Evalúa su gestión y completa el formulario del CPCCS.</li>
+        <li>
+          <strong>Deliberación pública.</strong> Presenta el informe a la ciudadanía en un acto
+          abierto.
+        </li>
+        <li><strong>Entrega.</strong> Carga el informe en el sistema y recibe el código QR.</li>
+      </ol>
     </div>
-  } @else if (mapa.isLoading()) {
-    <p class="aviso inicio__mapa" role="status">Cargando mapa…</p>
-  }
+  </section>
 }

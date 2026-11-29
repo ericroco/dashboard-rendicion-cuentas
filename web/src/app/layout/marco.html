@@ -37,6 +37,13 @@
   </nav>
 </header>
 
+@if (simulado()) {
+  <p class="simulado" role="note">
+    <strong>Datos simulados.</strong> Sirven para probar el dashboard y no corresponden a
+    información real del CPCCS.
+  </p>
+}
+
 <main id="contenido" #contenido class="contenido" tabindex="-1">
   <router-outlet />
 </main>

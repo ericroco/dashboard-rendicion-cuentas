@@ -20,7 +20,15 @@ export class Comparativo {
   private api = inject(Api);
   private filtros = inject(EstadoFiltros);
 
-  protected resumen = rxResource({ stream: () => this.api.resumen(null) });
+  // todos los años, acotados al territorio y al subtipo elegidos
+  protected resumen = rxResource({
+    params: () => ({
+      provincia: this.filtros.provincia(),
+      canton: this.filtros.canton(),
+      subtipo: this.filtros.subtipo(),
+    }),
+    stream: ({ params }) => this.api.resumen(params),
+  });
   private datos = computed(() => (this.resumen.hasValue() ? this.resumen.value() : []));
 
   // se comparan todos los años; solo aplica el filtro de tipo

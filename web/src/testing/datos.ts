@@ -1,9 +1,14 @@
 // datos inventados solo para las pruebas
 import { ColeccionMapa, RegionMapa } from '../app/compartido/grafico/mapas';
+import { HttpTestingController } from '@angular/common/http/testing';
+
 import {
   CumplimientoTerritorio,
   FilaCumplimiento,
+  Periodo,
   ResumenTipo,
+  Territorio,
+  TipoCatalogo,
   TipoSujeto,
 } from '../app/core/modelos';
 
@@ -107,6 +112,47 @@ export const MAPA_PRUEBA: ColeccionMapa = {
     },
   })),
 };
+
+export const TIPOS_PRUEBA: readonly TipoCatalogo[] = [
+  {
+    tipo_sujeto: 'GAD',
+    nombre: 'GAD',
+    subtipos: [{ subtipo: 'GAD_MUNICIPAL', nombre: 'GAD municipal', clase_sujeto: 'INSTITUCION' }],
+  },
+];
+
+export function territorio(codigo: string, nombre: string): Territorio {
+  const nivel = codigo.length === 2 ? 'PROVINCIA' : codigo.length === 4 ? 'CANTON' : 'PARROQUIA';
+  return {
+    id: Number(codigo),
+    nivel,
+    nombre,
+    provincia_nombre: null,
+    canton_nombre: null,
+    latitud: null,
+    longitud: null,
+    codigo_cartografia: codigo,
+    provincia_codigo: codigo.slice(0, 2),
+    canton_codigo: codigo.length > 2 ? codigo.slice(0, 4) : null,
+  };
+}
+
+export const PROVINCIAS_PRUEBA: readonly Territorio[] = [
+  territorio('01', 'Azuay'),
+  territorio('11', 'Loja'),
+];
+
+// la barra de filtros y el marco piden períodos, tipos y territorios al iniciar
+export function responder_catalogos(
+  control: HttpTestingController,
+  periodos: readonly Periodo[] | null = [],
+): void {
+  if (periodos) {
+    control.match('/api/periodos').forEach((p) => p.flush(periodos));
+  }
+  control.match('/api/tipos').forEach((p) => p.flush(TIPOS_PRUEBA));
+  control.match((r) => r.url === '/api/territorios').forEach((p) => p.flush(PROVINCIAS_PRUEBA));
+}
 
 // jsdom no trae ResizeObserver (lo usa ngx-echarts) ni canvas (ECharts mide texto con él)
 export function preparar_echarts(): void {

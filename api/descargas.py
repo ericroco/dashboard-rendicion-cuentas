@@ -4,16 +4,19 @@ import json
 from enum import Enum
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Response
 from openpyxl import Workbook
 
-from api.consultas import TipoSujeto, cumplimiento_filas
+from api.consultas import BusquedaDep, EstadoCumplimiento, FiltrosDep, cumplimiento_filas
 from api.seguridad import usuario_actual
 
 router = APIRouter(prefix="/descargas", tags=["descargas"], dependencies=[Depends(usuario_actual)])
 
 # solo columnas ya publicables; nada de datos personales
-COLUMNAS = ["anio", "sujeto", "clase_sujeto", "tipo_sujeto", "tiene_informe", "estado_cumplimiento"]
+COLUMNAS = [
+    "anio", "sujeto", "clase_sujeto", "tipo_sujeto", "subtipo", "provincia", "canton",
+    "parroquia", "tiene_informe", "estado_cumplimiento",
+]
 MAX_FILAS_DESCARGA = 100_000
 INICIO_FORMULA = ("=", "+", "-", "@", "\t", "\r")
 
@@ -82,11 +85,11 @@ FORMATOS = {
 @router.get("/cumplimiento")
 def descargar_cumplimiento(
     formato: Formato,
-    anio: Optional[int] = Query(None, ge=2000, le=2100),
-    tipo_sujeto: Optional[TipoSujeto] = None,
+    f: FiltrosDep,
+    q: BusquedaDep,
+    estado: Optional[EstadoCumplimiento] = None,
 ):
-    tipo = tipo_sujeto.value if tipo_sujeto else None
-    filas = cumplimiento_filas(anio, tipo, MAX_FILAS_DESCARGA)
+    filas = cumplimiento_filas(f, estado.value if estado else None, q, MAX_FILAS_DESCARGA)
     convertir, media = FORMATOS[formato]
     nombre = f"cumplimiento.{formato.value}"
     return Response(

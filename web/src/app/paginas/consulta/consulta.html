@@ -1,12 +1,60 @@
-<h1 class="pagina__titulo">Cumplimiento por institución</h1>
+<h1 class="pagina__titulo">Consulta de sujetos obligados</h1>
 <p class="pagina__bajada">
-  Estado de cada sujeto obligado. Use los filtros para acotar la lista o descargue los datos.
+  Busque quién rindió cuentas y quién no. Por ejemplo, las universidades de Loja en 2023 o los GAD
+  parroquiales de un cantón.
 </p>
 
 <app-barra-filtros />
 
+<div class="extra" role="group" aria-label="Más filtros de la consulta">
+  @if (filtros.canton()) {
+    <mat-form-field>
+      <mat-label>Parroquia</mat-label>
+      <mat-select
+        [value]="parroquia()"
+        (valueChange)="parroquia.set($event)"
+        canSelectNullableOptions
+      >
+        <mat-option [value]="null">Todas las parroquias</mat-option>
+        @for (p of lista_parroquias(); track p.codigo_cartografia) {
+          <mat-option [value]="p.codigo_cartografia">{{ p.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+
+  <mat-form-field>
+    <mat-label>Estado</mat-label>
+    <mat-select [value]="estado()" (valueChange)="estado.set($event)" canSelectNullableOptions>
+      <mat-option [value]="null">Todos los estados</mat-option>
+      @for (e of estados; track e[0]) {
+        <mat-option [value]="e[0]">{{ e[1] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <form class="buscador" role="search" (submit)="buscar($event)">
+    <mat-form-field class="buscador__campo">
+      <mat-label>Nombre del sujeto obligado</mat-label>
+      <input
+        matInput
+        type="search"
+        maxlength="100"
+        autocomplete="off"
+        [value]="texto()"
+        (input)="escribir($event)"
+      />
+      <mat-hint>Al menos 2 letras</mat-hint>
+    </mat-form-field>
+    <button mat-flat-button type="submit">Buscar</button>
+    @if (busqueda()) {
+      <button mat-button type="button" (click)="quitar_busqueda()">Quitar búsqueda</button>
+    }
+  </form>
+</div>
+
 <div class="descargas" role="group" aria-labelledby="titulo-descargas">
-  <span id="titulo-descargas" class="descargas__titulo">Descargar con estos filtros:</span>
+  <span id="titulo-descargas" class="descargas__titulo">Descargar en datos abiertos:</span>
   @for (formato of formatos; track formato) {
     <button
       mat-stroked-button
@@ -28,7 +76,7 @@
     <button mat-stroked-button type="button" (click)="datos.reload()">Reintentar</button>
   </div>
 } @else if (filas().length === 0) {
-  <p class="aviso" role="status">No hay sujetos obligados para este filtro.</p>
+  <p class="aviso" role="status">No hay sujetos obligados para esta consulta.</p>
 } @else {
   <div class="tabla" tabindex="0" role="region" aria-label="Sujetos obligados y su estado">
     <table mat-table [dataSource]="filas()">
@@ -44,19 +92,12 @@
 
       <ng-container matColumnDef="tipo">
         <th mat-header-cell *matHeaderCellDef scope="col">Tipo</th>
-        <td mat-cell *matCellDef="let fila">{{ tipo_corto(fila.tipo_sujeto) }}</td>
+        <td mat-cell *matCellDef="let fila">{{ tipo(fila) }}</td>
       </ng-container>
 
-      <ng-container matColumnDef="clase">
-        <th mat-header-cell *matHeaderCellDef scope="col">Clase</th>
-        <td mat-cell *matCellDef="let fila">
-          {{ clases[fila.clase_sujeto] ?? fila.clase_sujeto }}
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="informe">
-        <th mat-header-cell *matHeaderCellDef scope="col">Informe</th>
-        <td mat-cell *matCellDef="let fila">{{ fila.tiene_informe ? 'Sí' : 'No' }}</td>
+      <ng-container matColumnDef="lugar">
+        <th mat-header-cell *matHeaderCellDef scope="col">Ubicación</th>
+        <td mat-cell *matCellDef="let fila">{{ lugar(fila) }}</td>
       </ng-container>
 
       <ng-container matColumnDef="estado">

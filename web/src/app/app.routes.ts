@@ -27,11 +27,12 @@ export const routes: Routes = [
         loadComponent: () => import('./paginas/comparativo/comparativo').then((m) => m.Comparativo),
       },
       {
-        path: 'instituciones',
-        title: `Instituciones | ${SITIO}`,
-        loadComponent: () =>
-          import('./paginas/instituciones/instituciones').then((m) => m.Instituciones),
+        path: 'consulta',
+        title: `Consulta | ${SITIO}`,
+        loadComponent: () => import('./paginas/consulta/consulta').then((m) => m.Consulta),
       },
+      // la página se llamaba así antes
+      { path: 'instituciones', redirectTo: 'consulta' },
     ],
   },
   { path: '**', redirectTo: '' },

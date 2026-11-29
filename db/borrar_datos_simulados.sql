@@ -17,9 +17,10 @@ where s.autoridad_key = a.autoridad_key and a.es_simulado;
 delete from dm.dim_institucion where es_simulado;
 delete from dm.dim_autoridad where es_simulado;
 
--- primero los cantones, que apuntan a su provincia
-delete from dm.dim_territorio where codigo_origen like 'SIM-P%' and nivel = 'CANTON';
-delete from dm.dim_territorio where codigo_origen like 'SIM-P%';
+-- primero parroquias y cantones, que apuntan a su cantón o provincia
+delete from dm.dim_territorio where codigo_origen like 'SIM-%' and nivel = 'PARROQUIA';
+delete from dm.dim_territorio where codigo_origen like 'SIM-%' and nivel = 'CANTON';
+delete from dm.dim_territorio where codigo_origen like 'SIM-%';
 
 -- períodos creados por la simulación que ya no tienen hechos
 delete from dm.dim_periodo p

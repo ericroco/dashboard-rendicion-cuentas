@@ -1,54 +1,62 @@
-// Prepara los mapas del dashboard a partir del GeoJSON de cantones de HDX (INEC, DPA 2011).
-// uso, desde web/: node scripts/generar-mapas.mjs ../ecuador.geojson
-// salida: public/mapas/provincias.json y public/mapas/cantones.json
+// Prepara los mapas del dashboard.
+// Polígonos: cantones (HDX, INEC DPA 2011) y parroquias (INEC DPA 2012, vía ArcGIS).
+// Nombres: Clasificador Geográfico Estadístico 2026 del INEC (db/dpa_2026.csv).
+// uso, desde web/: node scripts/generar-mapas.mjs ../ecuador.geojson ../parroquias.geojson
+// salida: public/mapas/provincias.json, cantones.json y parroquias/<provincia>.json
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const MAPSHAPER = 'mapshaper@0.8.14';
 // fracción de vértices que se conserva al simplificar
 const SIMPLIFICAR = '0.08';
+const SIMPLIFICAR_PARROQUIAS = '0.05';
 // Galápagos se acerca al continente para que el mapa no quede casi todo en mar
 const DESPLAZAR_GALAPAGOS = 7.5;
 const CODIGO_GALAPAGOS = '20';
+const ZONA_NO_DELIMITADA = '90';
 const SALIDA = 'public/mapas';
+const CATALOGO = '../db/dpa_2026.csv';
 
-const PROVINCIAS = {
-  '01': 'Azuay',
-  '02': 'Bolívar',
-  '03': 'Cañar',
-  '04': 'Carchi',
-  '05': 'Cotopaxi',
-  '06': 'Chimborazo',
-  '07': 'El Oro',
-  '08': 'Esmeraldas',
-  '09': 'Guayas',
-  10: 'Imbabura',
-  11: 'Loja',
-  12: 'Los Ríos',
-  13: 'Manabí',
-  14: 'Morona Santiago',
-  15: 'Napo',
-  16: 'Pastaza',
-  17: 'Pichincha',
-  18: 'Tungurahua',
-  19: 'Zamora Chinchipe',
-  20: 'Galápagos',
-  21: 'Sucumbíos',
-  22: 'Orellana',
-  23: 'Santo Domingo de los Tsáchilas',
-  24: 'Santa Elena',
-  90: 'Zona no delimitada',
+// cantones que cambiaron de código entre la DPA de los polígonos y la de 2026
+const EQUIVALENCIAS = {
+  '0808': '2302', // La Concordia pasó de Esmeraldas a Santo Domingo de los Tsáchilas
 };
 
-const MINUSCULAS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y']);
+const MINUSCULAS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'en']);
 
-// ##### nombres
+// ##### nombres: los del INEC 2026; si el código no está, el original corregido
 
-// el archivo trae 'Ð' en lugar de 'Ñ' en algunos cantones (Logroño, Rumiñahui)
-function nombre_canton(texto) {
+function campos_csv(linea) {
+  const campos = [];
+  let actual = '';
+  let comillas = false;
+  for (let i = 0; i < linea.length; i++) {
+    const c = linea[i];
+    if (comillas && c === '"' && linea[i + 1] === '"') {
+      actual += '"';
+      i++;
+    } else if (c === '"') {
+      comillas = !comillas;
+    } else if (c === ',' && !comillas) {
+      campos.push(actual);
+      actual = '';
+    } else {
+      actual += c;
+    }
+  }
+  return [...campos, actual];
+}
+
+function leer_catalogo(ruta) {
+  const [, ...lineas] = readFileSync(ruta, 'utf-8').trim().split(/\r?\n/);
+  return new Map(lineas.map((l) => campos_csv(l)).map(([codigo, , nombre]) => [codigo, nombre]));
+}
+
+// el archivo de cantones trae 'Ð' en lugar de 'Ñ' en algunos nombres
+function nombre_propio(texto) {
   return texto
     .replaceAll('Ð', 'Ñ')
     .toLowerCase()
@@ -66,30 +74,56 @@ function desplazar(coordenadas, dx) {
   return coordenadas.map((c) => desplazar(c, dx));
 }
 
-function preparar(feature) {
+function ubicar(geometry, provincia) {
+  return provincia === CODIGO_GALAPAGOS
+    ? { ...geometry, coordinates: desplazar(geometry.coordinates, DESPLAZAR_GALAPAGOS) }
+    : geometry;
+}
+
+function exigir(feature, campos) {
   const p = feature.properties ?? {};
-  const { DPA_CANTON: codigo, DPA_DESCAN: nombre, DPA_PROVIN: provincia } = p;
-  if (!codigo || !nombre || !provincia || !feature.geometry) {
-    throw new Error(`Cantón incompleto en la entrada: ${JSON.stringify(p)}`);
+  if (!feature.geometry || campos.some((c) => !p[c])) {
+    throw new Error(`Polígono incompleto en la entrada: ${JSON.stringify(p)}`);
   }
-  if (!(provincia in PROVINCIAS)) {
-    throw new Error(`Provincia sin nombre conocido: ${provincia}`);
-  }
-  const geometry =
-    provincia === CODIGO_GALAPAGOS
-      ? {
-          ...feature.geometry,
-          coordinates: desplazar(feature.geometry.coordinates, DESPLAZAR_GALAPAGOS),
-        }
-      : feature.geometry;
+  return p;
+}
+
+// ##### preparación de cada nivel
+
+function preparar_canton(feature, catalogo) {
+  const p = exigir(feature, ['DPA_CANTON', 'DPA_DESCAN']);
+  const codigo = EQUIVALENCIAS[p.DPA_CANTON] ?? p.DPA_CANTON;
+  const provincia = codigo.slice(0, 2);
+  const nombre =
+    provincia === ZONA_NO_DELIMITADA
+      ? 'Zona no delimitada'
+      : (catalogo.get(codigo) ?? nombre_propio(p.DPA_DESCAN));
   return {
     type: 'Feature',
-    properties: { codigo, nombre: nombre_canton(nombre), provincia },
-    geometry,
+    properties: { codigo, nombre, provincia },
+    geometry: ubicar(feature.geometry, provincia),
   };
 }
 
-// ##### mapshaper: simplifica y une cantones en provincias
+function preparar_parroquia(feature, catalogo) {
+  const p = exigir(feature, ['DPA_PARROQ', 'DPA_DESPAR']);
+  const canton_original = p.DPA_PARROQ.slice(0, 4);
+  const canton = EQUIVALENCIAS[canton_original] ?? canton_original;
+  const codigo = canton + p.DPA_PARROQ.slice(4);
+  const provincia = codigo.slice(0, 2);
+  const nombre = catalogo.get(codigo) ?? nombre_propio(p.DPA_DESPAR);
+  return {
+    type: 'Feature',
+    properties: { codigo, nombre, canton, provincia },
+    geometry: ubicar(feature.geometry, provincia),
+  };
+}
+
+function nombre_provincia(codigo, catalogo) {
+  return codigo === ZONA_NO_DELIMITADA ? 'Zona no delimitada' : (catalogo.get(codigo) ?? codigo);
+}
+
+// ##### mapshaper: limpia, simplifica, une y separa
 
 function mapshaper(argumentos) {
   // en Windows npx es un .cmd y necesita shell, así que se arma un solo comando entre comillas
@@ -104,43 +138,95 @@ function leer(ruta) {
   return JSON.parse(readFileSync(ruta, 'utf-8'));
 }
 
+function coleccion(ruta) {
+  const datos = leer(ruta);
+  if (datos.type !== 'FeatureCollection' || !Array.isArray(datos.features)) {
+    throw new Error(`${ruta} no es un FeatureCollection`);
+  }
+  return datos.features;
+}
+
 function guardar(ruta, features) {
   writeFileSync(ruta, JSON.stringify({ type: 'FeatureCollection', features }));
 }
 
-function main() {
-  const entrada = process.argv[2];
-  if (!entrada) {
-    throw new Error('uso: node scripts/generar-mapas.mjs <ruta al geojson de cantones>');
-  }
-  const origen = leer(entrada);
-  if (origen.type !== 'FeatureCollection' || !Array.isArray(origen.features)) {
-    throw new Error('La entrada no es un FeatureCollection');
-  }
+const FORMATO = ['format=geojson', 'precision=0.0001'];
 
+function cantones_y_provincias(entrada, temporal, catalogo) {
+  const limpio = join(temporal, 'cantones-limpio.json');
+  const cantones = join(temporal, 'cantones.json');
+  const provincias = join(temporal, 'provincias.json');
+  guardar(
+    limpio,
+    coleccion(entrada).map((f) => preparar_canton(f, catalogo)),
+  );
+
+  // -clean quita las franjas sueltas del original; sin eso la simplificación cruza bordes
+  const comunes = ['-clean', '-simplify', SIMPLIFICAR, 'keep-shapes'];
+  mapshaper([limpio, ...comunes, '-o', cantones, ...FORMATO]);
+  mapshaper([limpio, ...comunes, '-dissolve', 'provincia', '-o', provincias, ...FORMATO]);
+
+  guardar(join(SALIDA, 'cantones.json'), leer(cantones).features);
+  guardar(
+    join(SALIDA, 'provincias.json'),
+    leer(provincias).features.map((f) => ({
+      ...f,
+      properties: {
+        codigo: f.properties.provincia,
+        nombre: nombre_provincia(f.properties.provincia, catalogo),
+      },
+    })),
+  );
+}
+
+// un archivo por provincia: el mapa solo baja las parroquias que va a mostrar
+function parroquias_por_provincia(entrada, temporal, catalogo) {
+  const limpio = join(temporal, 'parroquias-limpio.json');
+  const partes = join(temporal, 'parroquias');
+  mkdirSync(partes);
+  guardar(
+    limpio,
+    coleccion(entrada).map((f) => preparar_parroquia(f, catalogo)),
+  );
+  mapshaper([
+    limpio,
+    '-clean',
+    '-simplify',
+    SIMPLIFICAR_PARROQUIAS,
+    'keep-shapes',
+    '-split',
+    'provincia',
+    '-o',
+    `${partes}/`,
+    ...FORMATO,
+  ]);
+
+  const destino = join(SALIDA, 'parroquias');
+  rmSync(destino, { recursive: true, force: true });
+  mkdirSync(destino, { recursive: true });
+  for (const archivo of readdirSync(partes)) {
+    const provincia = archivo.match(/(\d{2})\.json$/)?.[1];
+    if (!provincia) {
+      throw new Error(`Archivo inesperado de mapshaper: ${archivo}`);
+    }
+    guardar(join(destino, `${provincia}.json`), leer(join(partes, archivo)).features);
+  }
+}
+
+function main() {
+  const [, , entrada_cantones, entrada_parroquias] = process.argv;
+  if (!entrada_cantones || !entrada_parroquias) {
+    throw new Error(
+      'uso: node scripts/generar-mapas.mjs <geojson de cantones> <geojson de parroquias>',
+    );
+  }
+  const catalogo = leer_catalogo(CATALOGO);
   const temporal = mkdtempSync(join(tmpdir(), 'mapas-'));
   try {
-    const limpio = join(temporal, 'cantones-limpio.json');
-    const cantones = join(temporal, 'cantones.json');
-    const provincias = join(temporal, 'provincias.json');
-    guardar(limpio, origen.features.map(preparar));
-
-    // -clean quita las franjas sueltas del original; sin eso la simplificación cruza bordes
-    const comunes = ['-clean', '-simplify', SIMPLIFICAR, 'keep-shapes'];
-    const formato = ['format=geojson', 'precision=0.0001'];
-    mapshaper([limpio, ...comunes, '-o', cantones, ...formato]);
-    mapshaper([limpio, ...comunes, '-dissolve', 'provincia', '-o', provincias, ...formato]);
-
     mkdirSync(SALIDA, { recursive: true });
-    guardar(join(SALIDA, 'cantones.json'), leer(cantones).features);
-    guardar(
-      join(SALIDA, 'provincias.json'),
-      leer(provincias).features.map((f) => ({
-        ...f,
-        properties: { codigo: f.properties.provincia, nombre: PROVINCIAS[f.properties.provincia] },
-      })),
-    );
-    console.log(`Listo: ${SALIDA}/provincias.json y ${SALIDA}/cantones.json`);
+    cantones_y_provincias(entrada_cantones, temporal, catalogo);
+    parroquias_por_provincia(entrada_parroquias, temporal, catalogo);
+    console.log(`Listo: ${SALIDA}/provincias.json, cantones.json y parroquias/*.json`);
   } finally {
     rmSync(temporal, { recursive: true, force: true });
   }

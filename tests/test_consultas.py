@@ -20,7 +20,9 @@ def cabecera():
         "/cumplimiento",
         "/cumplimiento/resumen",
         "/cumplimiento/territorio",
+        "/cumplimiento/subtipos",
         "/territorios",
+        "/tipos",
     ],
 )
 def test_sin_datos_devuelve_lista_vacia(ruta, sin_datos):
@@ -48,6 +50,117 @@ def test_cumplimiento_aplica_los_filtros():
         assert fila["estado_cumplimiento"] in {"CUMPLIDO", "INCUMPLIDO", "SIN_DETERMINAR"}
 
 
+COLUMNAS_CUMPLIMIENTO = {
+    "anio", "sujeto", "clase_sujeto", "tipo_sujeto", "subtipo", "provincia", "canton",
+    "parroquia", "tiene_informe", "estado_cumplimiento",
+}
+
+
+def test_cumplimiento_trae_el_territorio_y_el_subtipo():
+    resp = client.get("/cumplimiento?limite=20", headers=cabecera())
+    assert resp.status_code == 200
+    for fila in resp.json():
+        assert set(fila) == COLUMNAS_CUMPLIMIENTO
+
+
+def test_cumplimiento_filtra_por_territorio_estado_y_nombre():
+    url = "/cumplimiento?provincia=11&canton=1101&estado=INCUMPLIDO&q=simulad&limite=50"
+    resp = client.get(url, headers=cabecera())
+    assert resp.status_code == 200
+    filas = resp.json()
+    assert len({f["provincia"] for f in filas}) <= 1
+    assert len({f["canton"] for f in filas}) <= 1
+    for fila in filas:
+        assert fila["estado_cumplimiento"] == "INCUMPLIDO"
+        assert "simulad" in fila["sujeto"].lower()
+
+
+def test_cumplimiento_filtra_por_subtipo():
+    resp = client.get("/cumplimiento?subtipo=GAD_MUNICIPAL&limite=20", headers=cabecera())
+    assert resp.status_code == 200
+    for fila in resp.json():
+        assert fila["subtipo"] == "GAD municipal"
+
+
+@pytest.mark.parametrize(
+    "consulta",
+    [
+        "provincia=1",
+        "canton=11",
+        "parroquia=1101",
+        "estado=PENDIENTE",
+        "q=x",
+        "subtipo=gad municipal",
+    ],
+)
+def test_filtros_invalidos_dan_422(consulta):
+    resp = client.get(f"/cumplimiento?{consulta}", headers=cabecera())
+    assert resp.status_code == 422
+
+
+def test_tipos_traen_sus_subtipos():
+    resp = client.get("/tipos", headers=cabecera())
+    assert resp.status_code == 200
+    for tipo in resp.json():
+        assert set(tipo) == {"tipo_sujeto", "nombre", "subtipos"}
+        for subtipo in tipo["subtipos"]:
+            assert set(subtipo) == {"subtipo", "nombre", "clase_sujeto"}
+
+
+def test_armar_tipos_agrupa_los_subtipos_bajo_su_tipo():
+    from api.consultas import armar_tipos
+
+    filas = [
+        {"tipo_sujeto": "GAD", "nombre": "GAD", "subtipo": "ALCALDE",
+         "subtipo_nombre": "Alcalde o alcaldesa", "clase_sujeto": "AUTORIDAD"},
+        {"tipo_sujeto": "GAD", "nombre": "GAD", "subtipo": "GAD_MUNICIPAL",
+         "subtipo_nombre": "GAD municipal", "clase_sujeto": "INSTITUCION"},
+        {"tipo_sujeto": "SIN_CLASIFICAR", "nombre": "Sin clasificar", "subtipo": None,
+         "subtipo_nombre": None, "clase_sujeto": None},
+    ]
+    assert armar_tipos(filas) == [
+        {"tipo_sujeto": "GAD", "nombre": "GAD", "subtipos": [
+            {"subtipo": "ALCALDE", "nombre": "Alcalde o alcaldesa", "clase_sujeto": "AUTORIDAD"},
+            {"subtipo": "GAD_MUNICIPAL", "nombre": "GAD municipal", "clase_sujeto": "INSTITUCION"},
+        ]},
+        {"tipo_sujeto": "SIN_CLASIFICAR", "nombre": "Sin clasificar", "subtipos": []},
+    ]
+
+
+def test_subtipos_traen_totales_por_subtipo():
+    resp = client.get("/cumplimiento/subtipos?anio=2024&tipo_sujeto=GAD", headers=cabecera())
+    assert resp.status_code == 200
+    for fila in resp.json():
+        assert fila["tipo_sujeto"] == "GAD"
+        assert fila["total"] == fila["cumplido"] + fila["incumplido"] + fila["sin_determinar"]
+        assert {"anio", "subtipo", "nombre", "clase_sujeto", "pct_cumplimiento"} <= set(fila)
+
+
+def test_resumen_de_una_provincia_no_supera_el_nacional():
+    nacional = client.get("/cumplimiento/resumen?anio=2024", headers=cabecera()).json()
+    loja = client.get("/cumplimiento/resumen?anio=2024&provincia=11", headers=cabecera()).json()
+    assert sum(f["total"] for f in loja) <= sum(f["total"] for f in nacional)
+
+
+def test_territorios_en_cascada():
+    cantones = client.get("/territorios?nivel=CANTON&provincia=11", headers=cabecera()).json()
+    for fila in cantones:
+        assert fila["nivel"] == "CANTON"
+        assert fila["provincia_codigo"] == "11"
+    parroquias = client.get("/territorios?nivel=PARROQUIA&canton=1101", headers=cabecera()).json()
+    for fila in parroquias:
+        assert fila["canton_codigo"] == "1101"
+        assert fila["codigo_cartografia"].startswith("1101")
+
+
+def test_cumplimiento_por_parroquia_dentro_de_un_canton():
+    url = "/cumplimiento/territorio?nivel=PARROQUIA&canton=1101&anio=2024"
+    resp = client.get(url, headers=cabecera())
+    assert resp.status_code == 200
+    for fila in resp.json():
+        assert fila["codigo"] is None or fila["codigo"].startswith("1101")
+
+
 def test_resumen_trae_porcentajes_validos():
     resp = client.get("/cumplimiento/resumen", headers=cabecera())
     assert resp.status_code == 200
@@ -60,7 +173,7 @@ def test_territorios_no_incluye_el_marcador_vacio():
     resp = client.get("/territorios", headers=cabecera())
     assert resp.status_code == 200
     for fila in resp.json():
-        assert fila["nivel"] in {"PROVINCIA", "CANTON"}
+        assert fila["nivel"] in {"PROVINCIA", "CANTON", "PARROQUIA"}
         assert fila["nombre"] != "Sin territorio asignado"
 
 
@@ -97,7 +210,7 @@ def test_cumplimiento_por_territorio_no_supera_el_total_del_anio():
 
 
 def test_nivel_de_territorio_desconocido_da_422():
-    resp = client.get("/cumplimiento/territorio?nivel=PARROQUIA", headers=cabecera())
+    resp = client.get("/cumplimiento/territorio?nivel=BARRIO", headers=cabecera())
     assert resp.status_code == 422
 
 
