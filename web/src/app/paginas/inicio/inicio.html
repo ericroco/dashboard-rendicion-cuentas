@@ -54,4 +54,21 @@
     [opciones]="grafico().opciones"
     [tabla]="grafico().tabla"
   />
+
+  @if (grafico_mapa(); as g) {
+    <app-grafico
+      class="inicio__mapa"
+      titulo="Cumplimiento por provincia"
+      [descripcion]="g.descripcion"
+      [opciones]="g.opciones"
+      [tabla]="g.tabla"
+    />
+  } @else if (mapa.error()) {
+    <div class="aviso aviso--error inicio__mapa" role="alert">
+      <p>No se pudo cargar el mapa.</p>
+      <button mat-stroked-button type="button" (click)="mapa.reload()">Reintentar</button>
+    </div>
+  } @else if (mapa.isLoading()) {
+    <p class="aviso inicio__mapa" role="status">Cargando mapa…</p>
+  }
 }

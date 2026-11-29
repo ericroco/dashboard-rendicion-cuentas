@@ -10,6 +10,20 @@ export const COLOR_TIPO: Readonly<Record<TipoSujeto, string>> = {
 
 export const SERIE_UNICA = '#257de0';
 
+// escala secuencial de un solo tono (azul, de claro a oscuro) para magnitudes como el %
+export const RAMPA_SECUENCIAL: readonly string[] = [
+  '#cce3fd',
+  '#84b9f3',
+  '#338ced',
+  '#1b64be',
+  '#0e3d7e',
+];
+
+// zonas del mapa sin datos: gris neutro, fuera de la escala
+export const SIN_DATOS = '#e7e7e7';
+
+export const SUPERFICIE = '#ffffff';
+
 export const TINTA = {
   principal: '#191919',
   secundaria: '#666666',

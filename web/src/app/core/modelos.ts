@@ -25,6 +25,18 @@ export interface ResumenTipo {
   pct_cumplimiento: number | null;
 }
 
+// codigo es el de cartografía (INEC) y cruza con public/mapas
+export interface CumplimientoTerritorio {
+  codigo: string | null;
+  nombre: string;
+  es_simulado: boolean;
+  total: number;
+  cumplido: number;
+  incumplido: number;
+  sin_determinar: number;
+  pct_cumplimiento: number | null;
+}
+
 export interface FilaCumplimiento {
   anio: number;
   sujeto: string;

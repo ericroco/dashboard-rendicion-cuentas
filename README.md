@@ -77,6 +77,8 @@ Para cargar los datos simulados (2022-2025, 6 provincias, 450 instituciones y 60
 .venv\Scripts\python -m db.ejecutar_sql db/datos_simulados.sql
 ```
 
+Las provincias simuladas se dibujan sobre las provincias 01 a 06 del INEC (Azuay a Chimborazo) solo para poder verlas en el mapa. El dashboard avisa que son datos simulados.
+
 Se quitan con `db/borrar_datos_simulados.sql`. El ejecutor se niega a correr si `PGHOST` no es local.
 
 ### 4. Usuario para entrar
@@ -130,10 +132,27 @@ Todas piden token, menos `/health` y `/periodos`.
 | GET | `/sujetos` | Sujetos obligados |
 | GET | `/cumplimiento` | Estado de cumplimiento por sujeto y año |
 | GET | `/cumplimiento/resumen` | Totales por año y tipo de sujeto |
+| GET | `/cumplimiento/territorio` | Totales por provincia o cantón, con el código del mapa |
 | GET | `/territorios` | Provincias y cantones |
 | GET | `/descargas/cumplimiento` | Descarga en `csv`, `json` o `xlsx` |
 
-Filtros: `anio` y `tipo_sujeto` (`GAD`, `FUNCION_ESTADO`, `EDUCACION_SUPERIOR`, `SIN_CLASIFICAR`). Paginación con `limite` y `desde`. `/territorios` acepta `nivel` (`PROVINCIA` o `CANTON`).
+Filtros: `anio` y `tipo_sujeto` (`GAD`, `FUNCION_ESTADO`, `EDUCACION_SUPERIOR`, `SIN_CLASIFICAR`). Paginación con `limite` y `desde`. `/territorios` y `/cumplimiento/territorio` aceptan `nivel` (`PROVINCIA` o `CANTON`).
+
+## Mapas
+
+`web/public/mapas/` tiene los límites de provincias y cantones que usa el dashboard. Salen del GeoJSON de cantones del INEC (División Político Administrativa 2011) publicado en [HDX](https://data.humdata.org/dataset/json-repository/resource/6fa37b41-ad28-40a6-9641-3b4efd4dbe13).
+
+Para regenerarlos, descargar ese archivo y correr desde `web/`:
+
+```bash
+node scripts/generar-mapas.mjs ../ecuador.geojson
+```
+
+El script corrige nombres mal codificados (Logroño, Rumiñahui), quita franjas sueltas entre cantones, simplifica las formas, une los cantones en provincias y acerca Galápagos al continente. Usa [mapshaper](https://github.com/mbloch/mapshaper) con `npx`, sin agregarlo al proyecto.
+
+Licencia de los límites: [CC BY-IGO 3.0](https://creativecommons.org/licenses/by/3.0/igo/). Los archivos de `web/public/mapas/` son una versión modificada del original con los cambios descritos arriba.
+
+Los datos se cruzan con el mapa por el código INEC (`codigo_cartografia` en `dm.dim_territorio`).
 
 ## Pruebas
 

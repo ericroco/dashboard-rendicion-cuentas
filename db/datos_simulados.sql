@@ -32,24 +32,30 @@ begin
 
     ----- territorios: 6 provincias con 3 a 5 cantones cada una
 
-    insert into dm.dim_territorio (codigo_origen, nivel, nombre, provincia_nombre)
+    -- codigo_cartografia ubica cada territorio simulado en una provincia o cantón real
+    -- (códigos INEC 01 a 06) solo para poder dibujarlo; los valores siguen siendo simulados
+    insert into dm.dim_territorio
+        (codigo_origen, nivel, nombre, provincia_nombre, codigo_cartografia)
     select 'SIM-P' || lpad(p::text, 2, '0'),
            'PROVINCIA',
            'Provincia simulada ' || lpad(p::text, 2, '0'),
-           'Provincia simulada ' || lpad(p::text, 2, '0')
+           'Provincia simulada ' || lpad(p::text, 2, '0'),
+           lpad(p::text, 2, '0')
     from generate_series(1, 6) as p;
 
     update dm.dim_territorio set provincia_key = territorio_key
     where codigo_origen like 'SIM-P%' and nivel = 'PROVINCIA';
 
     insert into dm.dim_territorio
-        (codigo_origen, nivel, nombre, provincia_key, provincia_nombre, canton_nombre)
+        (codigo_origen, nivel, nombre, provincia_key, provincia_nombre, canton_nombre,
+         codigo_cartografia)
     select prov.codigo_origen || '-C' || c,
            'CANTON',
            'Cantón simulado ' || right(prov.codigo_origen, 2) || '-' || c,
            prov.territorio_key,
            prov.nombre,
-           'Cantón simulado ' || right(prov.codigo_origen, 2) || '-' || c
+           'Cantón simulado ' || right(prov.codigo_origen, 2) || '-' || c,
+           prov.codigo_cartografia || lpad(c::text, 2, '0')
     from dm.dim_territorio prov
     cross join lateral generate_series(1, 3 + right(prov.codigo_origen, 2)::int % 3) as c
     where prov.codigo_origen like 'SIM-P%' and prov.nivel = 'PROVINCIA';

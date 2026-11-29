@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import {
+  CumplimientoTerritorio,
   FilaCumplimiento,
   Filtros,
   FormatoDescarga,
@@ -31,6 +32,11 @@ export class Api {
   resumen(anio: number | null): Observable<ResumenTipo[]> {
     const params = armar_params({ anio });
     return this.http.get<ResumenTipo[]>(`${BASE}/cumplimiento/resumen`, { params });
+  }
+
+  por_territorio(nivel: NivelTerritorio, filtros: Filtros): Observable<CumplimientoTerritorio[]> {
+    const params = armar_params({ nivel, ...filtros });
+    return this.http.get<CumplimientoTerritorio[]>(`${BASE}/cumplimiento/territorio`, { params });
   }
 
   cumplimiento(filtros: Filtros, pagina: number, por_pagina: number) {

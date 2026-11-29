@@ -74,3 +74,16 @@
     grid-column: 1 / -1;
   }
 }
+
+// ##### mapa
+
+.inicio__mapa {
+  --alto-grafico: 30rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 599px) {
+  .inicio__mapa {
+    --alto-grafico: 22rem;
+  }
+}

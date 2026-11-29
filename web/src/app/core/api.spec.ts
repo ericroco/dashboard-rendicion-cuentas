@@ -89,6 +89,16 @@ describe('Api', () => {
     expect(territorios.request.params.get('nivel')).toBe('CANTON');
   });
 
+  it('pide el cumplimiento por territorio con el nivel y los filtros', () => {
+    api.por_territorio('PROVINCIA', { anio: 2025, tipo_sujeto: null }).subscribe();
+    const peticion = control.expectOne((r) => r.url === '/api/cumplimiento/territorio');
+    peticion.flush([]);
+
+    expect(peticion.request.params.get('nivel')).toBe('PROVINCIA');
+    expect(peticion.request.params.get('anio')).toBe('2025');
+    expect(peticion.request.params.has('tipo_sujeto')).toBe(false);
+  });
+
   it('descarga como archivo con el formato pedido', () => {
     api.descargar('xlsx', { anio: null, tipo_sujeto: 'GAD' }).subscribe();
     const peticion = control.expectOne((r) => r.url === '/api/descargas/cumplimiento');

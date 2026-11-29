@@ -1,5 +1,11 @@
 // datos inventados solo para las pruebas
-import { FilaCumplimiento, ResumenTipo, TipoSujeto } from '../app/core/modelos';
+import { ColeccionMapa, RegionMapa } from '../app/compartido/grafico/mapas';
+import {
+  CumplimientoTerritorio,
+  FilaCumplimiento,
+  ResumenTipo,
+  TipoSujeto,
+} from '../app/core/modelos';
 
 export function fila_resumen(
   anio: number,
@@ -38,6 +44,69 @@ export function fila_cumplimiento(sujeto: string): FilaCumplimiento {
     estado_cumplimiento: 'CUMPLIDO',
   };
 }
+
+export function fila_territorio(
+  codigo: string | null,
+  nombre: string,
+  cumplido: number,
+  incumplido: number,
+  sin_determinar = 0,
+  es_simulado = false,
+): CumplimientoTerritorio {
+  const { total, pct_cumplimiento } = fila_resumen(
+    2025,
+    'GAD',
+    cumplido,
+    incumplido,
+    sin_determinar,
+  );
+  return {
+    codigo,
+    nombre,
+    es_simulado,
+    total,
+    cumplido,
+    incumplido,
+    sin_determinar,
+    pct_cumplimiento,
+  };
+}
+
+// 01: 80 %, 02: 50 %, 03 sin estado determinado; 99 no existe en el mapa
+export const TERRITORIO_PRUEBA: readonly CumplimientoTerritorio[] = [
+  fila_territorio('02', 'Provincia dos', 5, 5),
+  fila_territorio('01', 'Provincia uno', 8, 2),
+  fila_territorio('03', 'Provincia tres', 0, 0, 4),
+  fila_territorio('99', 'Fuera del mapa', 1, 0),
+];
+
+const REGIONES_PRUEBA: readonly RegionMapa[] = [
+  { codigo: '01', nombre: 'Azuay' },
+  { codigo: '02', nombre: 'Bolívar' },
+  { codigo: '03', nombre: 'Cañar' },
+  { codigo: '04', nombre: 'Carchi' },
+];
+
+// cuatro cuadrados en fila; 04 queda sin datos en TERRITORIO_PRUEBA
+export const MAPA_PRUEBA: ColeccionMapa = {
+  type: 'FeatureCollection',
+  features: REGIONES_PRUEBA.map((properties, i) => ({
+    type: 'Feature',
+    properties,
+    geometry: {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [i, 0],
+          [i + 1, 0],
+          [i + 1, 1],
+          [i, 1],
+          [i, 0],
+        ],
+      ],
+    },
+  })),
+};
 
 // jsdom no trae ResizeObserver (lo usa ngx-echarts) ni canvas (ECharts mide texto con él)
 export function preparar_echarts(): void {

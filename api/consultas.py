@@ -98,6 +98,40 @@ def resumen(anio: Optional[int] = Query(None, ge=2000, le=2100)):
     return armar_resumen(correr(SQL_RESUMEN, {"anio": anio}))
 
 
+##### cumplimiento por provincia o cantón (para el mapa)
+# codigo es el de cartografía (INEC); los sujetos sin territorio no entran
+
+SQL_POR_TERRITORIO = """
+select tr.codigo_cartografia as codigo,
+       tr.nombre,
+       coalesce(left(tr.codigo_origen, 4) = 'SIM-', false) as es_simulado,
+       sum(a.total_sujetos)::int as total,
+       sum(a.total_cumplido)::int as cumplido,
+       sum(a.total_incumplido)::int as incumplido,
+       sum(a.total_sin_determinar)::int as sin_determinar
+from dm.agg_cumplimiento_periodo a
+join dm.dim_periodo p on p.periodo_key = a.periodo_key and p.publicado
+join dm.dim_territorio tr on tr.territorio_key =
+     case when cast(:nivel as text) = 'CANTON' then a.canton_key else a.provincia_key end
+left join dm.dim_tipo_sujeto t on t.tipo_sujeto_key = a.tipo_sujeto_key
+where (cast(:anio as int) is null or p.anio = :anio)
+  and (cast(:tipo as text) is null or t.tipo_sujeto_cod = :tipo)
+group by tr.territorio_key, tr.codigo_cartografia, tr.nombre, tr.codigo_origen
+order by tr.nombre
+"""
+
+
+@router.get("/cumplimiento/territorio")
+def por_territorio(
+    nivel: NivelTerritorio = NivelTerritorio.provincia,
+    anio: Optional[int] = Query(None, ge=2000, le=2100),
+    tipo_sujeto: Optional[TipoSujeto] = None,
+):
+    tipo = tipo_sujeto.value if tipo_sujeto else None
+    params = {"nivel": nivel.value, "anio": anio, "tipo": tipo}
+    return armar_resumen(correr(SQL_POR_TERRITORIO, params))
+
+
 ##### sujetos obligados
 
 SQL_SUJETOS = """

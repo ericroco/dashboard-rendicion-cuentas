@@ -14,7 +14,14 @@ def cabecera():
 ##### sin datos (Data Mart vacío simulado)
 
 @pytest.mark.parametrize(
-    "ruta", ["/sujetos", "/cumplimiento", "/cumplimiento/resumen", "/territorios"]
+    "ruta",
+    [
+        "/sujetos",
+        "/cumplimiento",
+        "/cumplimiento/resumen",
+        "/cumplimiento/territorio",
+        "/territorios",
+    ],
 )
 def test_sin_datos_devuelve_lista_vacia(ruta, sin_datos):
     resp = client.get(ruta, headers=cabecera())
@@ -55,6 +62,43 @@ def test_territorios_no_incluye_el_marcador_vacio():
     for fila in resp.json():
         assert fila["nivel"] in {"PROVINCIA", "CANTON"}
         assert fila["nombre"] != "Sin territorio asignado"
+
+
+COLUMNAS_TERRITORIO = {
+    "codigo", "nombre", "es_simulado", "total", "cumplido", "incumplido", "sin_determinar",
+    "pct_cumplimiento",
+}
+
+
+def test_cumplimiento_por_provincia_trae_codigo_y_porcentaje():
+    resp = client.get("/cumplimiento/territorio?nivel=PROVINCIA", headers=cabecera())
+    assert resp.status_code == 200
+    for fila in resp.json():
+        assert set(fila) == COLUMNAS_TERRITORIO
+        assert fila["codigo"] is None or len(fila["codigo"]) == 2
+        assert fila["total"] == fila["cumplido"] + fila["incumplido"] + fila["sin_determinar"]
+        assert fila["pct_cumplimiento"] is None or 0 <= fila["pct_cumplimiento"] <= 100
+
+
+def test_cumplimiento_por_canton_usa_codigos_de_canton():
+    resp = client.get("/cumplimiento/territorio?nivel=CANTON&anio=2024", headers=cabecera())
+    assert resp.status_code == 200
+    for fila in resp.json():
+        assert fila["codigo"] is None or len(fila["codigo"]) == 4
+
+
+def test_cumplimiento_por_territorio_no_supera_el_total_del_anio():
+    # los sujetos sin territorio quedan fuera del mapa, nunca se cuentan dos veces
+    params = "anio=2024&tipo_sujeto=GAD"
+    provincias = client.get(f"/cumplimiento/territorio?{params}", headers=cabecera()).json()
+    resumen = client.get("/cumplimiento/resumen?anio=2024", headers=cabecera()).json()
+    total_gad = sum(f["total"] for f in resumen if f["tipo_sujeto"] == "GAD")
+    assert sum(f["total"] for f in provincias) <= total_gad
+
+
+def test_nivel_de_territorio_desconocido_da_422():
+    resp = client.get("/cumplimiento/territorio?nivel=PARROQUIA", headers=cabecera())
+    assert resp.status_code == 422
 
 
 def test_tipo_sujeto_desconocido_da_422():
